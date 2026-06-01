@@ -1,0 +1,2218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>OEE Nave 17</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{
+  --bg:#f0f2f5;--sur:#ffffff;--sur2:#f7f8fa;--bdr:#dde1e7;
+  --txt:#0d1b2a;--txt2:#4a5568;--txt3:#8898a8;
+  --g-blue:linear-gradient(135deg,#1a3a5c,#1e5fa8);
+  --g-purple:linear-gradient(135deg,#2d3a8c,#1a3a5c);
+  --g-green:linear-gradient(135deg,#145a32,#1a7a45);
+  --g-orange:linear-gradient(135deg,#7d4600,#b06000);
+  --g-pink:linear-gradient(135deg,#6b1a3a,#9b2556);
+  --g-red:linear-gradient(135deg,#7b1a1a,#b02020);
+  --g-teal:linear-gradient(135deg,#0e4d5c,#1a6a7a);
+  --g-sidebar:linear-gradient(180deg,#0d1b2a 0%,#1a2e42 60%,#0d1b2a 100%);
+  --blue:#1a3a5c;--blue2:#e8eef5;--blue3:#b8ccdf;
+  --purple:#2d3a8c;--green:#145a32;--green2:#e8f4ed;
+  --orange:#7d4600;--orange2:#fdf3e3;
+  --red:#7b1a1a;--red2:#fbeaea;
+  --pink:#6b1a3a;--teal:#0e4d5c;--teal2:#e3f0f3;
+  --sh:0 1px 4px rgba(0,0,0,.08),0 2px 12px rgba(0,0,0,.06);
+  --sh2:0 4px 20px rgba(26,58,92,.12);
+  --sh3:0 8px 40px rgba(0,0,0,.14);
+  --r:8px;--rs:6px;
+  --f:'Plus Jakarta Sans',system-ui,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14px}
+body{font-family:var(--f);background:var(--bg);color:var(--txt);min-height:100vh}
+.app{display:flex;min-height:100vh}
+/* ── SIDEBAR ── */
+.sb{width:224px;min-width:224px;background:var(--g-sidebar);display:flex;flex-direction:column;
+    position:sticky;top:0;height:100vh;overflow-y:auto}
+.sb-head{padding:22px 18px 14px}
+.sb-logo{font-size:1.05rem;font-weight:800;color:#fff;display:flex;align-items:center;gap:9px;letter-spacing:.5px;text-transform:uppercase}
+.sb-lic{width:32px;height:32px;border-radius:4px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);display:flex;
+        align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0}
+.sb-sub{font-size:.68rem;color:rgba(255,255,255,.45);margin-top:4px}
+.sb-nav{padding:6px 10px;flex:1}
+.nav-sec{font-size:.59rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;
+         color:rgba(255,255,255,.3);padding:12px 8px 4px}
+.nav-btn{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:4px;
+         cursor:pointer;font-size:.82rem;font-weight:600;color:rgba(255,255,255,.55);
+         transition:all .15s;border:none;background:none;width:100%;text-align:left;
+         font-family:var(--f);letter-spacing:.2px}
+.nav-btn:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.88)}
+.nav-btn.on{background:rgba(255,255,255,.12);color:#fff;border-left:3px solid rgba(255,255,255,.6)}
+.nav-ic{width:28px;height:28px;border-radius:3px;display:flex;align-items:center;
+        justify-content:center;font-size:.82rem;flex-shrink:0;background:rgba(255,255,255,.06);transition:all .15s}
+.nav-btn.on .nav-ic{background:rgba(255,255,255,.15)}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;border-radius:6px;
+           padding:1px 7px;font-size:.63rem;font-weight:700}
+.sb-foot{padding:12px 14px;border-top:1px solid rgba(255,255,255,.08)}
+.xl-btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;
+        padding:9px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);
+        border-radius:var(--rs);font-family:var(--f);font-size:.8rem;font-weight:700;
+        cursor:pointer;color:#fff;transition:all .15s}
+.xl-btn:hover{background:rgba(255,255,255,.18)}
+.fn{font-size:.66rem;color:rgba(255,255,255,.3);margin-top:4px;text-align:center}
+/* ── MAIN ── */
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{background:var(--sur);border-bottom:2px solid var(--bdr);padding:0 22px;height:52px;
+        display:flex;align-items:center;justify-content:space-between;
+        position:sticky;top:0;z-index:50;gap:12px}
+.pg-title{font-size:.92rem;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--txt)}
+.rec-pill{background:var(--blue2);color:var(--blue);padding:3px 10px;border-radius:3px;
+          font-size:.68rem;font-weight:700;border:1px solid var(--blue3);letter-spacing:.3px}
+.tup-btn{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;
+         background:var(--blue);border:none;border-radius:4px;
+         font-family:var(--f);font-size:.76rem;font-weight:700;cursor:pointer;
+         color:#fff;box-shadow:var(--sh2);transition:all .15s;letter-spacing:.3px;text-transform:uppercase}
+.tup-btn:hover{transform:translateY(-1px)}
+/* ── FILTER STRIP (generic) ── */
+.fstrip{background:var(--sur);border-bottom:1px solid var(--bdr);
+        padding:8px 22px;display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.fg{display:flex;flex-direction:column;gap:3px}
+.fl{font-size:.62rem;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.07em}
+.fdrop{position:relative;display:inline-block}
+.fdrop-btn{display:flex;align-items:center;gap:8px;padding:7px 12px;
+           background:var(--sur2);border:1.5px solid var(--bdr);border-radius:var(--rs);
+           font-family:var(--f);font-size:.8rem;font-weight:600;color:var(--txt);
+           cursor:pointer;min-width:130px;justify-content:space-between;
+           transition:all .15s;user-select:none}
+.fdrop-btn:hover,.fdrop-btn.open{border-color:var(--blue)}
+.fdrop-btn.active{background:var(--blue2);color:var(--blue);border-color:var(--blue)}
+.fdrop-arrow{font-size:.55rem;color:var(--txt3);transition:transform .15s}
+.fdrop-btn.open .fdrop-arrow{transform:rotate(180deg)}
+.fdrop-menu{display:none;position:absolute;top:calc(100% + 5px);left:0;z-index:300;
+            background:var(--sur);border:1.5px solid var(--bdr);border-radius:var(--r);
+            box-shadow:var(--sh3);min-width:185px;max-height:270px;overflow-y:auto;padding:4px 0}
+.fdrop-menu.open{display:block;animation:fi .15s ease}
+.fdrop-item{display:flex;align-items:center;gap:8px;padding:7px 12px;cursor:pointer;
+            font-size:.81rem;transition:background .1s;border-radius:6px;margin:1px 4px}
+.fdrop-item:hover{background:var(--blue2)}
+.fdrop-item input[type=checkbox]{width:14px;height:14px;accent-color:var(--blue);cursor:pointer;flex-shrink:0}
+.fdrop-item label{cursor:pointer;flex:1}
+.fdrop-sep{height:1px;background:var(--bdr);margin:3px 0}
+.rst-btn{padding:7px 14px;background:var(--sur2);border:1.5px solid var(--bdr);border-radius:var(--rs);
+         font-family:var(--f);font-size:.78rem;font-weight:700;cursor:pointer;color:var(--txt2);transition:all .15s}
+.rst-btn:hover{background:var(--red2);color:var(--red);border-color:#fecaca}
+.sup-tag{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,var(--blue2),#faf5ff);
+         color:var(--blue);padding:5px 11px;border-radius:20px;font-size:.74rem;font-weight:700;
+         border:1px solid var(--blue3)}
+/* ── PAGES ── */
+.page{display:none;padding:18px 22px 36px}
+.page.on{display:block}
+.sec{font-size:.86rem;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:9px}
+.sec-badge{font-size:.68rem;font-weight:700;padding:2px 9px;border-radius:20px;
+           background:var(--blue2);color:var(--blue)}
+/* ── KPI CARDS ── */
+.krow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.kcard{border-radius:var(--r);padding:19px 17px;display:flex;flex-direction:column;gap:6px;
+       cursor:pointer;transition:all .2s;position:relative;overflow:hidden;color:#fff;
+       box-shadow:var(--sh)}
+.kcard:hover{transform:translateY(-3px);box-shadow:var(--sh3)}
+.kcard::after{content:"";position:absolute;bottom:-20px;right:-20px;width:75px;height:75px;
+              border-radius:50%;background:rgba(255,255,255,.1);transition:all .3s}
+.kcard:hover::after{width:110px;height:110px}
+.kc-blue{background:var(--g-blue)}.kc-purple{background:var(--g-purple)}
+.kc-green{background:var(--g-green)}.kc-orange{background:var(--g-orange)}
+.kc-pink{background:var(--g-pink)}.kc-red{background:var(--g-red)}
+.kc-teal{background:var(--g-teal)}
+.k-lbl{font-size:.63rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;opacity:.85}
+.k-val{font-size:2.1rem;font-weight:800;line-height:1;letter-spacing:-1.5px}
+.k-sub{font-size:.72rem;font-weight:600;opacity:.85}
+.kbar{height:3px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}
+.kbf{height:100%;border-radius:2px;background:rgba(255,255,255,.9);transition:width .7s ease}
+.k-ic{position:absolute;top:14px;right:14px;font-size:1.5rem;opacity:.22}
+/* ── MODAL ── */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(10,10,30,.5);
+          backdrop-filter:blur(3px);z-index:999;align-items:center;justify-content:center}
+.modal-bg.on{display:flex;animation:fi .2s ease}
+.modal-box{background:var(--sur);border-radius:20px;box-shadow:var(--sh3);
+           padding:0;max-width:620px;width:92%;max-height:88vh;overflow:hidden;
+           display:flex;flex-direction:column;animation:slideUp .22s ease}
+@keyframes slideUp{from{transform:translateY(16px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-head{padding:18px 22px 14px;border-bottom:1px solid var(--bdr);
+            display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.modal-htitle{font-size:.98rem;font-weight:800;letter-spacing:-.3px}
+.modal-x{width:30px;height:30px;border-radius:8px;background:var(--sur2);border:1px solid var(--bdr);
+          cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center;
+          transition:all .15s;font-family:var(--f)}
+.modal-x:hover{background:var(--red2);color:var(--red)}
+.modal-body{padding:18px 22px;overflow-y:auto;display:flex;flex-direction:column;gap:13px}
+.m-sec-t{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;
+          color:var(--txt3);margin-bottom:6px}
+.m-formula{background:var(--sur2);border:1px solid var(--bdr);border-radius:var(--rs);
+           padding:10px 14px;font-size:.8rem;line-height:1.75}
+.m-formula strong{color:var(--blue)}
+.m-grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.m-grid4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:9px}
+.m-stat{background:var(--sur2);border-radius:var(--rs);padding:10px 12px;border:1px solid var(--bdr)}
+.m-stat-l{font-size:.62rem;font-weight:700;text-transform:uppercase;color:var(--txt3)}
+.m-stat-v{font-size:1.25rem;font-weight:800;margin-top:2px;letter-spacing:-.5px}
+.m-txt{font-size:.8rem;color:var(--txt2);line-height:1.65}
+.m-recs{display:flex;flex-direction:column;gap:5px}
+.m-rec{display:flex;align-items:flex-start;gap:8px;padding:8px 11px;border-radius:var(--rs);
+       font-size:.79rem;line-height:1.5;border-left:3px solid}
+.r-hi{background:var(--red2);border-color:var(--red)}
+.r-md{background:var(--orange2);border-color:var(--orange)}
+.r-lo{background:var(--green2);border-color:var(--green)}
+.sem{display:inline-flex;align-items:center;gap:7px;padding:4px 12px;border-radius:20px;
+     font-size:.78rem;font-weight:700}
+.sem-g{background:var(--green2);color:var(--green);border:1px solid #a7f3d0}
+.sem-y{background:var(--orange2);color:var(--orange);border:1px solid #fde68a}
+.sem-r{background:var(--red2);color:var(--red);border:1px solid #fecaca}
+/* ── CHARTS/CARDS ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:11px;margin-bottom:14px}
+.card{background:var(--sur);border-radius:4px;box-shadow:var(--sh);overflow:hidden;
+      border:1px solid var(--bdr);border-top:3px solid var(--blue);transition:box-shadow .2s}
+.card:hover{box-shadow:var(--sh2)}
+.ch{padding:11px 14px 9px;display:flex;align-items:center;justify-content:space-between;
+    border-bottom:1px solid var(--bdr);background:var(--sur2)}
+.ct{font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--txt)}
+.cbdg{font-size:.62rem;font-weight:700;padding:2px 8px;border-radius:3px;
+      background:var(--blue2);color:var(--blue);border:1px solid var(--blue3);letter-spacing:.3px}
+.cd{padding:13px 14px}
+/* ── MACHINE MINI-CARDS ── */
+.mcard{background:var(--sur);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;
+       border:1px solid var(--bdr);transition:all .2s;cursor:pointer}
+.mcard:hover{transform:translateY(-3px);box-shadow:var(--sh2)}
+.mc-strip{height:4px}
+.mc-h{padding:9px 12px 7px;display:flex;align-items:center;justify-content:space-between}
+.mc-t{font-size:.79rem;font-weight:800}
+.mc-b{padding:4px 12px 13px}
+.mc-oee{font-size:1.65rem;font-weight:800;letter-spacing:-1px;line-height:1}
+.mc-lbl{font-size:.62rem;color:var(--txt3);margin-bottom:7px;text-transform:uppercase;letter-spacing:.05em}
+.mc-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.mc-sl{font-size:.6rem;color:var(--txt3);font-weight:600;text-transform:uppercase}
+.mc-sv{font-size:.8rem;font-weight:700}
+.mc-bar{height:4px;border-radius:2px;background:var(--bdr);overflow:hidden;margin-top:8px;display:block}
+.mc-bf{height:100%;border-radius:2px}
+/* ── TABLE ── */
+.mbar{height:5px;border-radius:3px;background:var(--bdr);overflow:hidden;
+      display:inline-block;vertical-align:middle;margin-left:6px;width:56px}
+.mbf{height:100%;border-radius:3px}
+.fg-ok{background:linear-gradient(90deg,#10b981,#06b6d4)}
+.fg-md{background:linear-gradient(90deg,#f59e0b,#f97316)}
+.fg-lo{background:linear-gradient(90deg,#ef4444,#ec4899)}
+.bok{background:var(--green2);color:#0a4020;padding:2px 8px;border-radius:3px;font-weight:800;font-size:.67rem;border:1px solid #a3d4b0}
+.bwn{background:var(--orange2);color:#7d4600;padding:2px 8px;border-radius:3px;font-weight:800;font-size:.67rem;border:1px solid #f0c882}
+.bbd{background:var(--red2);color:#7b1a1a;padding:2px 8px;border-radius:3px;font-weight:800;font-size:.67rem;border:1px solid #e8a0a0}
+.tbl{width:100%;border-collapse:collapse;font-size:.79rem}
+.tbl th{text-align:left;padding:8px 11px;background:var(--sur2);font-size:.6rem;font-weight:800;
+        text-transform:uppercase;letter-spacing:.1em;color:var(--txt3);border-bottom:2px solid var(--bdr)}
+.tbl td{padding:9px 11px;border-bottom:1px solid var(--bdr);vertical-align:middle;font-size:.78rem}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tbody tr:hover td{background:var(--sur2)}
+/* ── ALERTS / WASTE ── */
+.alert{display:flex;align-items:flex-start;gap:9px;padding:11px 14px;border-radius:var(--rs);
+       margin-bottom:8px;font-size:.79rem;line-height:1.55;border-left:4px solid transparent}
+.a-ic{font-size:.95rem;flex-shrink:0;margin-top:1px}
+.a-red{background:var(--red2);border-left-color:var(--red)}
+.a-yel{background:var(--orange2);border-left-color:var(--orange)}
+.a-grn{background:var(--green2);border-left-color:var(--green)}
+.a-t{font-weight:800;margin-bottom:2px}
+.wkrow{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:14px}
+.wk{border-radius:var(--r);padding:15px;color:#fff;box-shadow:var(--sh)}
+.wk:nth-child(1){background:var(--g-red)}.wk:nth-child(2){background:var(--g-orange)}
+.wk:nth-child(3){background:var(--g-purple)}.wk:nth-child(4){background:var(--g-green)}
+.wk-l{font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;opacity:.8}
+.wk-v{font-size:1.45rem;font-weight:800;letter-spacing:-.4px;margin-top:4px}
+/* ── CDG SPECIFIC ── */
+.cdg-krow{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:16px}
+/* ── INSIGHTS ── */
+.ins-box{background:linear-gradient(135deg,#eef2ff,#faf5ff);border:1px solid var(--blue3);
+         border-radius:var(--r);padding:13px 16px;margin-bottom:14px}
+.ins-t{font-size:.7rem;font-weight:800;color:var(--blue);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px}
+.ins-i{font-size:.79rem;color:var(--txt);display:flex;align-items:flex-start;gap:7px;line-height:1.5;margin-bottom:4px}
+/* ── PARETO ── */
+.par-row{margin-bottom:7px}
+.par-lbl{display:flex;justify-content:space-between;font-size:.72rem;margin-bottom:2px;font-weight:600}
+.par-bar{height:20px;border-radius:4px;display:flex;align-items:center;padding-left:8px;
+         font-size:.72rem;font-weight:700;color:#fff;min-width:4px;transition:width .5s ease}
+@keyframes fi{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:920px){
+  .sb{display:none}.krow{grid-template-columns:repeat(2,1fr)}
+  .g2{grid-template-columns:1fr}.g5{grid-template-columns:1fr 1fr}
+  .wkrow,.cdg-krow{grid-template-columns:1fr 1fr}
+}
+
+/* ════ BOTTOM NAV ════ */
+.app{flex-direction:column!important}
+.sb{display:none!important}
+.main{width:100%;padding-bottom:72px}
+/* bottom nav */
+.bnav{
+  position:fixed;bottom:0;left:0;right:0;height:56px;
+  background:#0d1b2a;
+  border-top:2px solid rgba(255,255,255,.1);
+  display:flex;align-items:stretch;z-index:500;
+  overflow-x:auto;overflow-y:hidden;
+}
+.bnav-btn{
+  flex:1;min-width:56px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:1px;
+  border:none;background:none;cursor:pointer;
+  color:rgba(255,255,255,.4);font-family:var(--f);
+  font-size:.52rem;font-weight:700;transition:all .15s;
+  text-transform:uppercase;letter-spacing:.06em;
+  position:relative;padding:0 2px;
+}
+.bnav-btn:hover{color:rgba(255,255,255,.78)}
+.bnav-btn.on{color:#fff;background:rgba(255,255,255,.06)}
+.bnav-btn.on::after{
+  content:'';position:absolute;top:0;left:50%;
+  transform:translateX(-50%);width:32px;height:2px;
+  background:#fff;
+}
+.bnav-ic{font-size:1rem}
+.bnav-badge{
+  position:absolute;top:7px;right:calc(50% - 20px);
+  background:#ef4444;color:#fff;border-radius:5px;
+  padding:0 4px;font-size:.5rem;font-weight:800;
+}
+
+
+.fstrip:empty{display:none!important;padding:0;border:none}
+
+/* ════ WELCOME OVERLAY ════ */
+#welcomeOverlay{
+  position:fixed;inset:0;z-index:9999;
+  background:linear-gradient(135deg,#1e1b4b 0%,#312e81 50%,#1e1b4b 100%);
+  display:flex;align-items:center;justify-content:center;
+  flex-direction:column;
+}
+#welcomeOverlay.hiding{
+  animation:overlayFadeOut .45s ease forwards;
+}
+@keyframes overlayFadeOut{
+  to{opacity:0;transform:scale(1.03);}
+}
+.wov-card{
+  background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:24px;
+  padding:44px 40px 36px;
+  max-width:420px;width:90%;
+  text-align:center;
+  box-shadow:0 32px 80px rgba(0,0,0,.4);
+  animation:cardIn .5s cubic-bezier(.22,1,.36,1);
+}
+@keyframes cardIn{
+  from{opacity:0;transform:translateY(24px);}
+  to{opacity:1;transform:translateY(0);}
+}
+.wov-logo{
+  width:64px;height:64px;border-radius:18px;
+  background:linear-gradient(135deg,#6366f1,#3b82f6);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.9rem;margin:0 auto 20px;
+  box-shadow:0 8px 24px rgba(99,102,241,.5);
+}
+.wov-title{
+  font-size:1.35rem;font-weight:800;color:#fff;
+  letter-spacing:-.4px;margin-bottom:4px;
+}
+.wov-sub{
+  font-size:.82rem;color:rgba(255,255,255,.5);
+  margin-bottom:28px;font-weight:500;
+}
+.wov-desc{
+  font-size:.82rem;color:rgba(255,255,255,.65);
+  margin-bottom:28px;line-height:1.6;
+  background:rgba(255,255,255,.06);
+  border-radius:12px;padding:14px 16px;
+  border:1px solid rgba(255,255,255,.1);
+  text-align:left;
+}
+.wov-desc ul{
+  margin:6px 0 0 16px;
+}
+.wov-desc li{
+  margin-bottom:4px;
+}
+.wov-upload-btn{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  width:100%;padding:14px 20px;
+  background:linear-gradient(135deg,#6366f1,#3b82f6);
+  border:none;border-radius:14px;
+  font-family:var(--f);font-size:.95rem;font-weight:800;
+  color:#fff;cursor:pointer;
+  box-shadow:0 8px 24px rgba(99,102,241,.45);
+  transition:all .2s;letter-spacing:.01em;
+}
+.wov-upload-btn:hover{
+  transform:translateY(-2px);
+  box-shadow:0 12px 32px rgba(99,102,241,.55);
+}
+.wov-upload-btn:active{transform:translateY(0);}
+.wov-skip{
+  margin-top:14px;font-size:.75rem;color:rgba(255,255,255,.35);
+  cursor:pointer;background:none;border:none;
+  font-family:var(--f);transition:color .15s;
+}
+.wov-skip:hover{color:rgba(255,255,255,.6);}
+
+</style>
+</head>
+<body>
+
+<!-- ════ WELCOME OVERLAY ════ -->
+<div id="welcomeOverlay">
+  <div class="wov-card">
+    <div class="wov-logo">⚙️</div>
+    <div class="wov-title">OEE Nave 17</div>
+    <div class="wov-sub">Nave 17 · Producción</div>
+    <div class="wov-desc">
+      Para visualizar los indicadores carga el archivo Excel de reporte de producción.
+      <ul>
+        <li>Hoja <strong style="color:#a5b4fc">Capturas</strong> — datos OEE por turno</li>
+        <li>Hoja <strong style="color:#a5b4fc">Entregas CDG</strong> — producción vs plan</li>
+      </ul>
+    </div>
+    <label class="wov-upload-btn" for="xlWelcome">
+      📂 Cargar archivo Excel
+    </label>
+    <input type="file" id="xlWelcome" accept=".xlsx,.xls"
+           style="display:none" onchange="loadExcelWelcome(this)">
+    <button class="wov-skip" onclick="closeWelcome(false)">
+      Continuar sin cargar datos →
+    </button>
+  </div>
+</div>
+
+<div class="app">
+
+
+<!-- MAIN AREA -->
+<div class="main">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:9px">
+      <span class="pg-title" id="pgTitle">Resumen General</span>
+      <span class="rec-pill" id="recBadge">— registros</span>
+    </div>
+    <label class="tup-btn" for="xlTop">📂 Actualizar datos</label>
+    <input type="file" id="xlTop" accept=".xlsx,.xls" style="display:none" onchange="loadExcel(this)">
+  </div>
+
+  <!-- ── FILTER STRIPS (one per page, hidden/shown by go()) ── -->
+  <!-- Resumen -->
+  <div id="fs-resumen" class="fstrip">
+    <div class="fg"><div class="fl">Turno</div>
+      <div class="fdrop"><div class="fdrop-btn" id="fbtn-rs" onclick="td('rs')"><span id="flbl-rs">Todos</span><span class="fdrop-arrow">▼</span></div>
+        <div class="fdrop-menu" id="fmenu-rs">
+          <div class="fdrop-item"><input type="checkbox" id="fck-rs-ALL" checked onchange="ck('rs','ALL',this)"><label for="fck-rs-ALL">Todos</label></div>
+          <div class="fdrop-sep"></div><div id="rs-s"></div></div></div></div>
+    <div class="fg"><div class="fl">Fecha</div>
+      <div class="fdrop"><div class="fdrop-btn" id="fbtn-rd" onclick="td('rd')"><span id="flbl-rd">Todas</span><span class="fdrop-arrow">▼</span></div>
+        <div class="fdrop-menu" id="fmenu-rd">
+          <div class="fdrop-item"><input type="checkbox" id="fck-rd-ALL" checked onchange="ck('rd','ALL',this)"><label for="fck-rd-ALL">Todas</label></div>
+          <div class="fdrop-sep"></div><div id="rd-d"></div></div></div></div>
+    <div class="fg" id="supBox" style="display:none"><div class="fl">Supervisor</div><div id="supTag"></div></div>
+  </div>
+  <!-- Maquinas -->
+  <div id="fs-maquinas" class="fstrip" style="display:none">
+    <div class="fg"><div class="fl">Turno</div>
+      <div class="fdrop"><div class="fdrop-btn" id="fbtn-ms" onclick="td('ms')"><span id="flbl-ms">Todos</span><span class="fdrop-arrow">▼</span></div>
+        <div class="fdrop-menu" id="fmenu-ms"><div class="fdrop-item"><input type="checkbox" id="fck-ms-ALL" checked onchange="ck('ms','ALL',this)"><label for="fck-ms-ALL">Todos</label></div><div class="fdrop-sep"></div><div id="ms-s"></div></div></div></div>
+    <div class="fg"><div class="fl">Fecha</div>
+      <div class="fdrop"><div class="fdrop-btn" id="fbtn-md" onclick="td('md')"><span id="flbl-md">Todas</span><span class="fdrop-arrow">▼</span></div>
+        <div class="fdrop-menu" id="fmenu-md"><div class="fdrop-item"><input type="checkbox" id="fck-md-ALL" checked onchange="ck('md','ALL',this)"><label for="fck-md-ALL">Todas</label></div><div class="fdrop-sep"></div><div id="md-d"></div></div></div></div>
+  </div>
+  <!-- Tendencias -->
+  <div id="fs-tendencias" class="fstrip" style="display:none">
+    <div class="fg"><div class="fl">Turno</div>
+      <div class="fdrop"><div class="fdrop-btn" id="fbtn-ts" onclick="td('ts')"><span id="flbl-ts">Todos</span><span class="fdrop-arrow">▼</span></div>
+        <div class="fdrop-menu" id="fmenu-ts"><div class="fdrop-item"><input type="checkbox" id="fck-ts-ALL" checked onchange="ck('ts','ALL',this)"><label for="fck-ts-ALL">Todos</label></div><div class="fdrop-sep"></div><div id="ts-s"></div></div></div></div>
+    <div class="fg"><div class="fl">Fecha</div>
+      <div class="fdrop"><div class="fdrop-btn" id="fbtn-td2" onclick="td('td2')"><span id="flbl-td2">Todas</span><span class="fdrop-arrow">▼</span></div>
+        <div class="fdrop-menu" id="fmenu-td2"><div class="fdrop-item"><input type="checkbox" id="fck-td2-ALL" checked onchange="ck('td2','ALL',this)"><label for="fck-td2-ALL">Todas</label></div><div class="fdrop-sep"></div><div id="td2-d"></div></div></div></div>
+  </div>
+  <!-- CDG -->
+  <div id="fs-cdg" class="fstrip" style="display:none">
+    <div class="fg"><div class="fl">Fecha</div>
+      <div class="fdrop"><div class="fdrop-btn" id="fbtn-cf" onclick="td('cf')"><span id="flbl-cf">Todas</span><span class="fdrop-arrow">▼</span></div>
+        <div class="fdrop-menu" id="fmenu-cf"><div class="fdrop-item"><input type="checkbox" id="fck-cf-ALL" checked onchange="ck('cf','ALL',this)"><label for="fck-cf-ALL">Todas</label></div><div class="fdrop-sep"></div><div id="cf-d"></div></div></div></div>
+    <div class="fg"><div class="fl">Semana</div>
+      <div class="fdrop"><div class="fdrop-btn" id="fbtn-cw" onclick="td('cw')"><span id="flbl-cw">Todas</span><span class="fdrop-arrow">▼</span></div>
+        <div class="fdrop-menu" id="fmenu-cw"><div class="fdrop-item"><input type="checkbox" id="fck-cw-ALL" checked onchange="ck('cw','ALL',this)"><label for="fck-cw-ALL">Todas</label></div><div class="fdrop-sep"></div><div id="cw-w"></div></div></div></div>
+    <button class="rst-btn" onclick="rst('cf','cw')">✕ Limpiar</button>
+  </div>
+  <!-- OEE vs Entregas -->
+  <div id="fs-oeevsent" class="fstrip" style="display:none">
+    <div class="fg"><div class="fl">Fecha (CDG)</div>
+      <div class="fdrop"><div class="fdrop-btn" id="fbtn-oef" onclick="td('oef')"><span id="flbl-oef">Todas</span><span class="fdrop-arrow">▼</span></div>
+        <div class="fdrop-menu" id="fmenu-oef">
+          <div class="fdrop-item"><input type="checkbox" id="fck-oef-ALL" checked onchange="ckOE('date','ALL',this)"><label for="fck-oef-ALL">Todas</label></div>
+          <div class="fdrop-sep"></div>
+          <div id="oef-items"></div></div></div></div>
+    <div class="fg"><div class="fl">Semana (CDG)</div>
+      <div class="fdrop"><div class="fdrop-btn" id="fbtn-oew" onclick="td('oew')"><span id="flbl-oew">Todas</span><span class="fdrop-arrow">▼</span></div>
+        <div class="fdrop-menu" id="fmenu-oew">
+          <div class="fdrop-item"><input type="checkbox" id="fck-oew-ALL" checked onchange="ckOE('week','ALL',this)"><label for="fck-oew-ALL">Todas</label></div>
+          <div class="fdrop-sep"></div>
+          <div id="oew-items"></div></div></div></div>
+    <button class="rst-btn" onclick="rstOE()">✕ Limpiar</button>
+  </div>
+  <!-- Paros -->
+  <div id="fs-paros" class="fstrip" style="display:none">
+    <div class="fg"><div class="fl">Máquina</div>
+      <div class="fdrop"><div class="fdrop-btn" id="fbtn-pm" onclick="td('pm')"><span id="flbl-pm">Todas</span><span class="fdrop-arrow">▼</span></div>
+        <div class="fdrop-menu" id="fmenu-pm"><div class="fdrop-item"><input type="checkbox" id="fck-pm-ALL" checked onchange="ck('pm','ALL',this)"><label for="fck-pm-ALL">Todas</label></div><div class="fdrop-sep"></div><div id="pm-m"></div></div></div></div>
+    <div class="fg"><div class="fl">Turno</div>
+      <div class="fdrop"><div class="fdrop-btn" id="fbtn-ps" onclick="td('ps')"><span id="flbl-ps">Todos</span><span class="fdrop-arrow">▼</span></div>
+        <div class="fdrop-menu" id="fmenu-ps"><div class="fdrop-item"><input type="checkbox" id="fck-ps-ALL" checked onchange="ck('ps','ALL',this)"><label for="fck-ps-ALL">Todos</label></div><div class="fdrop-sep"></div><div id="ps-s"></div></div></div></div>
+    <div class="fg"><div class="fl">Fecha</div>
+      <div class="fdrop"><div class="fdrop-btn" id="fbtn-pf" onclick="td('pf')"><span id="flbl-pf">Todas</span><span class="fdrop-arrow">▼</span></div>
+        <div class="fdrop-menu" id="fmenu-pf"><div class="fdrop-item"><input type="checkbox" id="fck-pf-ALL" checked onchange="ck('pf','ALL',this)"><label for="fck-pf-ALL">Todas</label></div><div class="fdrop-sep"></div><div id="pf-d"></div></div></div></div>
+    <button class="rst-btn" onclick="rst('pm','ps','pf')">✕ Limpiar</button>
+  </div>
+  <!-- Merma -->
+  <div id="fs-merma" class="fstrip" style="display:none">
+    <div class="fg"><div class="fl">Turno</div>
+      <div class="fdrop"><div class="fdrop-btn" id="fbtn-ws" onclick="td('ws')"><span id="flbl-ws">Todos</span><span class="fdrop-arrow">▼</span></div>
+        <div class="fdrop-menu" id="fmenu-ws"><div class="fdrop-item"><input type="checkbox" id="fck-ws-ALL" checked onchange="ck('ws','ALL',this)"><label for="fck-ws-ALL">Todos</label></div><div class="fdrop-sep"></div><div id="ws-s"></div></div></div></div>
+    <div class="fg"><div class="fl">Fecha</div>
+      <div class="fdrop"><div class="fdrop-btn" id="fbtn-wd" onclick="td('wd')"><span id="flbl-wd">Todas</span><span class="fdrop-arrow">▼</span></div>
+        <div class="fdrop-menu" id="fmenu-wd"><div class="fdrop-item"><input type="checkbox" id="fck-wd-ALL" checked onchange="ck('wd','ALL',this)"><label for="fck-wd-ALL">Todas</label></div><div class="fdrop-sep"></div><div id="wd-d"></div></div></div></div>
+    <button class="rst-btn" onclick="rst('ws','wd')">✕ Limpiar</button>
+  </div>
+  <!-- Alertas -->
+  <div id="fs-alertas" class="fstrip" style="display:none">
+    <div class="fg"><div class="fl">Turno</div>
+      <div class="fdrop"><div class="fdrop-btn" id="fbtn-als" onclick="td('als')"><span id="flbl-als">Todos</span><span class="fdrop-arrow">▼</span></div>
+        <div class="fdrop-menu" id="fmenu-als"><div class="fdrop-item"><input type="checkbox" id="fck-als-ALL" checked onchange="ck('als','ALL',this)"><label for="fck-als-ALL">Todos</label></div><div class="fdrop-sep"></div><div id="als-s"></div></div></div></div>
+  </div>
+
+  <!-- ════════════ PAGES ════════════ -->
+
+  <!-- RESUMEN -->
+  <div class="page on" id="pg-resumen">
+    <div class="sec">Indicadores OEE — Nave 17 <span class="sec-badge" id="res-badge">—</span></div>
+    <div id="res-ins" class="ins-box" style="display:none">
+      <div class="ins-t">💡 Insights automáticos</div>
+      <div id="res-ins-body"></div>
+    </div>
+    <div class="krow">
+      <div class="kcard kc-blue" onclick="openModal('oee')"><span class="k-ic">📊</span><div class="k-lbl">OEE General</div><div class="k-val" id="kv-oee">—</div><div class="k-sub" id="ks-oee">Clic para análisis</div><div class="kbar"><div class="kbf" id="kb-oee" style="width:0"></div></div></div>
+      <div class="kcard kc-purple" onclick="openModal('dis')"><span class="k-ic">🕐</span><div class="k-lbl">Disponibilidad</div><div class="k-val" id="kv-dis">—</div><div class="k-sub" id="ks-dis">Clic para análisis</div><div class="kbar"><div class="kbf" id="kb-dis" style="width:0"></div></div></div>
+      <div class="kcard kc-green" onclick="openModal('cal')"><span class="k-ic">✅</span><div class="k-lbl">Calidad</div><div class="k-val" id="kv-cal">—</div><div class="k-sub" id="ks-cal">Clic para análisis</div><div class="kbar"><div class="kbf" id="kb-cal" style="width:0"></div></div></div>
+      <div class="kcard kc-orange" onclick="openModal('prf')"><span class="k-ic">⚡</span><div class="k-lbl">Performance</div><div class="k-val" id="kv-prf">—</div><div class="k-sub" id="ks-prf">Clic para análisis</div><div class="kbar"><div class="kbf" id="kb-prf" style="width:0"></div></div></div>
+    </div>
+    <div class="g2">
+      <div class="card"><div class="ch"><div class="ct">OEE por Máquina</div><div class="cbdg">Clic en barra</div></div><div class="cd"><canvas id="c-res-mach" height="220"></canvas></div></div>
+      <div class="card"><div class="ch"><div class="ct">Comparativo por Turno</div><div class="cbdg">OEE · Disp · Cal</div></div><div class="cd"><canvas id="c-res-shift" height="220"></canvas></div></div>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="ch"><div class="ct">Resumen por Máquina</div><div class="cbdg" id="res-tbl-badge">—</div></div>
+      <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Máquina</th><th>Disponibilidad</th><th>Calidad</th><th>Performance</th><th>OEE</th><th>Estado</th></tr></thead><tbody id="res-tbl"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- MAQUINAS -->
+  <div class="page" id="pg-maquinas">
+    <div class="sec">Análisis Detallado por Máquina</div>
+    <div class="g5" id="mCards"></div>
+    <div class="g2">
+      <div class="card"><div class="ch"><div class="ct">OEE por Máquina</div></div><div class="cd"><canvas id="c-m-oee" height="200"></canvas></div></div>
+      <div class="card"><div class="ch"><div class="ct">Disponibilidad</div></div><div class="cd"><canvas id="c-m-dis" height="200"></canvas></div></div>
+    </div>
+    <div class="g2">
+      <div class="card"><div class="ch"><div class="ct">Calidad</div></div><div class="cd"><canvas id="c-m-cal" height="200"></canvas></div></div>
+      <div class="card"><div class="ch"><div class="ct">Performance</div></div><div class="cd"><canvas id="c-m-prf" height="200"></canvas></div></div>
+    </div>
+  </div>
+
+  <!-- TENDENCIAS -->
+  <div class="page" id="pg-tendencias">
+    <div class="sec">Tendencias OEE en el Tiempo</div>
+    <div class="card" style="margin-bottom:14px"><div class="ch"><div class="ct">OEE Nave 17 por Fecha</div></div><div class="cd"><canvas id="c-tr-oee" height="230"></canvas></div></div>
+    <div class="g2">
+      <div class="card"><div class="ch"><div class="ct">Disponibilidad por Máquina</div></div><div class="cd"><canvas id="c-tr-dis" height="190"></canvas></div></div>
+      <div class="card"><div class="ch"><div class="ct">Calidad y Performance</div></div><div class="cd"><canvas id="c-tr-cp" height="190"></canvas></div></div>
+    </div>
+    <div class="card"><div class="ch"><div class="ct">OEE por Turno y Fecha</div></div><div class="cd"><canvas id="c-tr-sh" height="210"></canvas></div></div>
+  </div>
+
+  <!-- INGRESOS CDG -->
+  <div class="page" id="pg-cdg">
+    <div class="sec">Ingresos CDG <span class="sec-badge" id="cdg-badge">—</span></div>
+    <div class="cdg-krow">
+      <div class="kcard kc-teal" onclick="openModal('cin_pzas')"><span class="k-ic">📏</span><div class="k-lbl">Cumpl. Cintas (pzas)</div><div class="k-val" id="kv-cin-pzas">—</div><div class="k-sub" id="ks-cin-pzas">vs Plan</div><div class="kbar"><div class="kbf" id="kb-cin-pzas" style="width:0"></div></div></div>
+      <div class="kcard kc-blue" onclick="openModal('cin_mts')"><span class="k-ic">📐</span><div class="k-lbl">Cumpl. Cintas (mts)</div><div class="k-val" id="kv-cin-mts">—</div><div class="k-sub" id="ks-cin-mts">vs Plan</div><div class="kbar"><div class="kbf" id="kb-cin-mts" style="width:0"></div></div></div>
+      <div class="kcard kc-pink" onclick="openModal('po_pvp')"><span class="k-ic">🔄</span><div class="k-lbl">Cumpl. Poliestrech</div><div class="k-val" id="kv-po-pvp">—</div><div class="k-sub" id="ks-po-pvp">vs Plan</div><div class="kbar"><div class="kbf" id="kb-po-pvp" style="width:0"></div></div></div>
+      <div class="kcard kc-green" onclick="openModal('cdg_prod')"><span class="k-ic">📦</span><div class="k-lbl">Producción Cintas</div><div class="k-val" id="kv-cdg-prod">—</div><div class="k-sub">pzas acumuladas</div><div class="kbar"><div class="kbf" style="width:100%"></div></div></div>
+    </div>
+    <div class="g2">
+      <div class="card"><div class="ch"><div class="ct">Cintas: Cumplimiento vs Plan (pzas)</div><div class="cbdg">Objetivo ≥ 95%</div></div><div class="cd"><canvas id="c-cdg-cin" height="230"></canvas></div></div>
+      <div class="card"><div class="ch"><div class="ct">Poliestrech: Cumplimiento vs Plan</div><div class="cbdg">Objetivo ≥ 95%</div></div><div class="cd"><canvas id="c-cdg-po" height="230"></canvas></div></div>
+    </div>
+    <div class="g2">
+      <div class="card"><div class="ch"><div class="ct">Composición Cintas (pzas)</div><div class="cbdg">100mts + 305mts</div></div><div class="cd"><canvas id="c-cdg-comp" height="200"></canvas></div></div>
+      <div class="card"><div class="ch"><div class="ct">Tendencia Cintas (metros)</div></div><div class="cd"><canvas id="c-cdg-mts" height="200"></canvas></div></div>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="ch"><div class="ct">Detalle por Día</div></div>
+      <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Fecha</th><th>Sem</th><th>Prog.pzas</th><th>Prod.pzas</th><th>100mts</th><th>305mts</th><th>P/P cin.pzas</th><th>P/P cin.mts</th><th>Plan Po (mts)</th><th>Prod.Po (mts)</th><th>P/P Po</th></tr></thead><tbody id="cdg-tbl"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- OEE vs ENTREGAS -->
+  <div class="page" id="pg-oeevsent">
+    <div class="sec">OEE vs Entregas CDG</div>
+    <div class="krow">
+      <div class="kcard kc-orange"><span class="k-ic">🔗</span><div class="k-lbl">OEE Slitter (prom)</div><div class="k-val" id="kv-oe-sl">—</div><div class="k-sub">periodo</div><div class="kbar"><div class="kbf" id="kb-oe-sl" style="width:0"></div></div></div>
+      <div class="kcard kc-teal"><span class="k-ic">📏</span><div class="k-lbl">PvP Cintas (prom)</div><div class="k-val" id="kv-oe-cin">—</div><div class="k-sub">vs Plan</div><div class="kbar"><div class="kbf" id="kb-oe-cin" style="width:0"></div></div></div>
+      <div class="kcard kc-pink"><span class="k-ic">🔄</span><div class="k-lbl">OEE Poliestrech (prom)</div><div class="k-val" id="kv-oe-po">—</div><div class="k-sub">periodo</div><div class="kbar"><div class="kbf" id="kb-oe-po" style="width:0"></div></div></div>
+      <div class="kcard kc-purple"><span class="k-ic">📦</span><div class="k-lbl">PvP Poliestrech (prom)</div><div class="k-val" id="kv-oe-pvpo">—</div><div class="k-sub">vs Plan</div><div class="kbar"><div class="kbf" id="kb-oe-pvpo" style="width:0"></div></div></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+      <span style="font-size:.72rem;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.07em">Vista:</span>
+      <button id="oe-btn-day" onclick="setOEView('day')" style="padding:5px 14px;border-radius:20px;border:1.5px solid var(--blue);background:var(--blue);color:#fff;font-family:var(--f);font-size:.78rem;font-weight:700;cursor:pointer">Por Día</button>
+      <button id="oe-btn-week" onclick="setOEView('week')" style="padding:5px 14px;border-radius:20px;border:1.5px solid var(--bdr);background:var(--sur2);color:var(--txt2);font-family:var(--f);font-size:.78rem;font-weight:700;cursor:pointer">Por Semana</button>
+    </div>
+    <div class="g2">
+      <div class="card"><div class="ch"><div class="ct">Slitter: OEE vs Producción vs Plan Cintas</div><div class="cbdg">Barras agrupadas · Clic en barra</div></div><div class="cd"><canvas id="c-oe-sl" height="260"></canvas></div></div>
+      <div class="card"><div class="ch"><div class="ct">Poliestrech: OEE vs Producción vs Plan</div><div class="cbdg">Barras agrupadas · Clic en barra</div></div><div class="cd"><canvas id="c-oe-po" height="260"></canvas></div></div>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="ch"><div class="ct">Tabla Comparativa</div></div>
+      <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Fecha</th><th>OEE Slitter</th><th>P/P Cintas</th><th>Estado Cintas</th><th>OEE Poliestrech</th><th>P/P Poliestrech</th><th>Estado Po</th></tr></thead><tbody id="oe-tbl"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- DETALLE DE PAROS -->
+  <div class="page" id="pg-paros">
+    <div class="sec">Detalle de Paros <span class="sec-badge" id="paros-badge">—</span></div>
+    <div class="krow">
+      <div class="kcard kc-red" onclick="openModal('paros_total')"><span class="k-ic">⏱️</span><div class="k-lbl">Total Min. Paro</div><div class="k-val" id="kv-p-tot">—</div><div class="k-sub">fallas acumuladas</div><div class="kbar"><div class="kbf" style="width:100%"></div></div></div>
+      <div class="kcard kc-blue" onclick="openModal('paros_mach')"><span class="k-ic">🏭</span><div class="k-lbl">Máquina Crítica</div><div class="k-val" style="font-size:1.3rem" id="kv-p-mach">—</div><div class="k-sub" id="ks-p-mach">mayor paro</div><div class="kbar"><div class="kbf" id="kb-p-mach" style="width:0"></div></div></div>
+      <div class="kcard kc-purple" onclick="openModal('paros_turno')"><span class="k-ic">👥</span><div class="k-lbl">Turno Crítico</div><div class="k-val" style="font-size:1.3rem" id="kv-p-sh">—</div><div class="k-sub" id="ks-p-sh">mayor paro</div><div class="kbar"><div class="kbf" id="kb-p-sh" style="width:0"></div></div></div>
+      <div class="kcard kc-orange"><span class="k-ic">📉</span><div class="k-lbl">Impacto Disponib.</div><div class="k-val" id="kv-p-imp">—</div><div class="k-sub">pérdida promedio</div><div class="kbar"><div class="kbf" id="kb-p-imp" style="width:0"></div></div></div>
+    </div>
+    <div class="g2">
+      <div class="card"><div class="ch"><div class="ct">Paros por Máquina (min)</div></div><div class="cd"><canvas id="c-p-mach" height="220"></canvas></div></div>
+      <div class="card"><div class="ch"><div class="ct">Pareto 80/20</div><div class="cbdg">Principal causa</div></div><div class="cd" id="pareto-box" style="padding:16px;overflow-y:auto"></div></div>
+    </div>
+    <div class="g2">
+      <div class="card"><div class="ch"><div class="ct">Paros por Turno (min)</div></div><div class="cd"><canvas id="c-p-shift" height="200"></canvas></div></div>
+      <div class="card"><div class="ch"><div class="ct">Tendencia de Paros por Fecha</div></div><div class="cd"><canvas id="c-p-trend" height="200"></canvas></div></div>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="ch"><div class="ct">Detalle por Registro</div></div>
+      <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Fecha</th><th>Turno</th><th>Supervisor</th><th>Blow</th><th>Flexo 1</th><th>Flexo 2</th><th>Slitter</th><th>Poliestrech</th><th>Total</th></tr></thead><tbody id="paros-tbl"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- MERMA -->
+  <div class="page" id="pg-merma">
+    <div class="sec">Merma y Desperdicio</div>
+    <div class="wkrow" id="wKPIs"></div>
+    <div class="g2">
+      <div class="card"><div class="ch"><div class="ct">Merma por Turno (kg)</div><div class="cbdg" id="wBadge">—</div></div><div class="cd"><canvas id="c-w-sh" height="230"></canvas></div></div>
+      <div class="card"><div class="ch"><div class="ct">Tendencia por Fecha</div></div><div class="cd"><canvas id="c-w-dt" height="230"></canvas></div></div>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="ch"><div class="ct">Detalle por Registro</div></div>
+      <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Fecha</th><th>Turno</th><th>Supervisor</th><th>Merma c/Tinta</th><th>Merma s/Tinta</th><th>Molido (kg)</th><th>Neto (kg)</th></tr></thead><tbody id="wTbl"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- ALERTAS -->
+  <div class="page" id="pg-alertas">
+    <div class="sec">Alertas y Validaciones Inteligentes</div>
+    <div id="alertBox"></div>
+  </div>
+</div><!-- /main -->
+</div><!-- /app -->
+
+
+<!-- MODAL -->
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-htitle" id="modal-htitle">Análisis</div>
+      <button class="modal-x" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════
+// DATOS EMBEBIDOS
+// ════════════════════════════════════════════════════
+const CAP_RAW = [{"Supervisor":"Diana Epifanio P","Fecha":"2026-05-08","Turno":"A01","blow_tp":480.0,"blow_tf":72.0,"blow_tpp":0.0,"blow_tc":1.0,"blow_disp":0.85,"blow_cal":0.9542624006871376,"blow_perf":1.0892156862745097,"blow_oee":0.8834879393028414,"f1_tp":480.0,"f1_tf":0.0,"f1_tpp":480.0,"f1_tc":1.2,"f1_disp":null,"f1_cal":null,"f1_perf":null,"f1_oee":null,"f2_tp":480.0,"f2_tf":55.0,"f2_tpp":0.0,"f2_tc":0.86,"f2_disp":0.8854166666666666,"f2_cal":0.9892017785305949,"f2_perf":0.9453929411764705,"f2_oee":0.8280278354153432,"sl_tp":480.0,"sl_tf":150.0,"sl_tpp":0.0,"sl_tc":0.32125532125532125,"sl_ciclos":75.0,"sl_disp":0.6875,"sl_cal":0.9893102939097075,"sl_perf":0.6069675005845219,"sl_oee":0.41282944752287826,"po_tp":480.0,"po_tf":10.0,"po_tpp":0.0,"po_tc":1.0,"po_rollos":93.0,"po_disp":0.9791666666666666,"po_cal":0.9833055091819699,"po_perf":0.19787234042553192,"po_oee":0.19051544240400667,"n17_disp":0.8505208333333333,"n17_cal":0.991474568455677,"n17_perf":0.7514239982789145,"n17_oee":0.6336531468537546,"molido":21.0,"merma_con":9.2,"merma_sin":35.599999999999994,"merma_neto":-23.799999999999994,"merma_proc":3.0,"pvp_cintas_pzas":0.7383333333333333,"pvp_po_pzas":0.9621212121212122,"cintas_100":504.0,"cintas_305":384.0},{"Supervisor":"Alejandra German C","Fecha":"2026-05-08","Turno":"B19","blow_tp":480.0,"blow_tf":0.0,"blow_tpp":0.0,"blow_tc":1.0,"blow_disp":1.0,"blow_cal":0.9952311839104292,"blow_perf":1.0,"blow_oee":0.9952311839104292,"f1_tp":0.0,"f1_tf":0.0,"f1_tpp":480.0,"f1_tc":null,"f1_disp":1.0,"f1_cal":null,"f1_perf":null,"f1_oee":null,"f2_tp":480.0,"f2_tf":0.0,"f2_tpp":0.0,"f2_tc":0.86,"f2_disp":1.0,"f2_cal":0.9849167482859941,"f2_perf":0.90085,"f2_oee":0.8872622526934378,"sl_tp":480.0,"sl_tf":175.0,"sl_tpp":0.0,"sl_tc":0.2842433157393787,"sl_ciclos":68.0,"sl_disp":0.6354166666666666,"sl_cal":0.9811770230958936,"sl_perf":0.48131868131868133,"sl_oee":0.30008113213228116,"po_tp":480.0,"po_tf":30.0,"po_tpp":0.0,"po_tc":1.0,"po_rollos":80.0,"po_disp":0.9375,"po_cal":0.596078431372549,"po_perf":0.17777777777777778,"po_oee":0.09934640522875816,"n17_disp":0.8576388888888888,"n17_cal":0.9597498369179888,"n17_perf":0.6750135532424962,"n17_oee":0.5556163349567838,"molido":50.0,"merma_con":16.0,"merma_sin":17.8,"merma_neto":16.2,"merma_proc":103.0,"pvp_cintas_pzas":0.7383333333333333,"pvp_po_pzas":0.9621212121212122,"cintas_100":240.0,"cintas_305":522.0},{"Supervisor":"Alejandra German C","Fecha":"2026-05-09","Turno":"B19","blow_tp":270.0,"blow_tf":0.0,"blow_tpp":0.0,"blow_tc":1.0,"blow_disp":1.0,"blow_cal":0.9893899204244032,"blow_perf":1.105185185185185,"blow_oee":1.0934590824245995,"f1_tp":0.0,"f1_tf":0.0,"f1_tpp":480.0,"f1_tc":null,"f1_disp":1.0,"f1_cal":null,"f1_perf":null,"f1_oee":null,"f2_tp":270.0,"f2_tf":0.0,"f2_tpp":0.0,"f2_tc":0.86,"f2_disp":1.0,"f2_cal":0.9833597464342314,"f2_perf":0.7905629629629629,"f2_oee":0.7774077947995539,"sl_tp":270.0,"sl_tf":100.0,"sl_tpp":0.0,"sl_tc":0.271585557299843,"sl_ciclos":36.0,"sl_disp":0.7368421052631579,"sl_cal":0.9786674464049749,"sl_perf":0.483330229092941,"sl_oee":0.3485407292144253,"po_tp":270.0,"po_tf":34.0,"po_tpp":0.0,"po_tc":1.0,"po_rollos":222.0,"po_disp":0.8740740740740741,"po_cal":0.9482913669064748,"po_perf":0.940677966101695,"po_oee":0.7797062350119904,"n17_disp":0.8112676056338028,"n17_cal":0.9790288538730219,"n17_perf":0.7028328159755652,"n17_oee":0.5582280524259295,"molido":60.0,"merma_con":7.3,"merma_sin":10.7,"merma_neto":42.0,"merma_proc":23.0,"pvp_cintas_pzas":1.2916666666666667,"pvp_po_pzas":0.520239898989899,"cintas_100":96.0,"cintas_305":324.0},{"Supervisor":"Ricardo Dominguez Barrera","Fecha":"2026-05-09","Turno":"C03/4D05","blow_tp":480.0,"blow_tf":0.0,"blow_tpp":0.0,"blow_tc":1.0,"blow_disp":1.0,"blow_cal":0.9896758207722486,"blow_perf":0.9985416666666667,"blow_oee":0.9882325435336223,"f1_tp":0.0,"f1_tf":0.0,"f1_tpp":480.0,"f1_tc":null,"f1_disp":1.0,"f1_cal":null,"f1_perf":null,"f1_oee":null,"f2_tp":480.0,"f2_tf":0.0,"f2_tpp":0.0,"f2_tc":0.86,"f2_disp":1.0,"f2_cal":0.9936270939548434,"f2_perf":0.9777125000000001,"f2_oee":0.9714816300983249,"sl_tp":480.0,"sl_tf":60.0,"sl_tpp":0.0,"sl_tc":0.26053526053526055,"sl_ciclos":58.0,"sl_disp":0.8333333333333334,"sl_cal":0.9749786345076441,"sl_perf":0.619701726844584,"sl_oee":0.5034966195341347,"po_tp":480.0,"po_tf":200.0,"po_tpp":0.0,"po_tc":1.0,"po_rollos":270.0,"po_disp":0.5833333333333334,"po_cal":0.8493377483443709,"po_perf":0.9642857142857143,"po_oee":0.4777524834437087,"n17_disp":0.8055555555555556,"n17_cal":0.9662542104173806,"n17_perf":0.6953829143079142,"n17_oee":0.5412662054240998,"molido":40.0,"merma_con":15.0,"merma_sin":23.5,"merma_neto":1.5,"merma_proc":91.0,"pvp_cintas_pzas":1.2916666666666667,"pvp_po_pzas":0.520239898989899,"cintas_100":102.0,"cintas_305":564.0},{"Supervisor":"Diana Epifanio P","Fecha":"2026-05-09","Turno":"A01","blow_tp":480.0,"blow_tf":120.0,"blow_tpp":0.0,"blow_tc":1.0,"blow_disp":0.75,"blow_cal":0.9741477922672157,"blow_perf":1.1827777777777777,"blow_oee":0.8641502707237092,"f1_tp":480.0,"f1_tf":0.0,"f1_tpp":480.0,"f1_tc":1.2,"f1_disp":null,"f1_cal":null,"f1_perf":null,"f1_oee":null,"f2_tp":480.0,"f2_tf":180.0,"f2_tpp":0.0,"f2_tc":0.86,"f2_disp":0.625,"f2_cal":0.9982057416267942,"f2_perf":0.9568933333333333,"f2_oee":0.5969852621610845,"sl_tp":480.0,"sl_tf":180.0,"sl_tpp":0.0,"sl_tc":0.2922439878961618,"sl_ciclos":46.0,"sl_disp":0.6041666666666666,"sl_cal":0.9817795450222014,"sl_perf":0.5041208791208791,"sl_oee":0.29902357193427453,"po_tp":480.0,"po_tf":160.0,"po_tpp":0.0,"po_tc":1.0,"po_rollos":242.0,"po_disp":0.6666666666666666,"po_cal":0.8711633194391816,"po_perf":0.75625,"po_oee":0.4392115068839207,"n17_disp":0.6614583333333334,"n17_cal":0.970858120305016,"n17_perf":0.5261981524977026,"n17_oee":0.33791508413395965,"molido":40.0,"merma_con":10.4,"merma_sin":22.3,"merma_neto":7.300000000000001,"merma_proc":68.0,"pvp_cintas_pzas":1.2916666666666667,"pvp_po_pzas":0.520239898989899,"cintas_100":204.0,"cintas_305":348.0},{"Supervisor":"Diana Epifanio P","Fecha":"2026-05-11","Turno":"A01","blow_tp":480.0,"blow_tf":120.0,"blow_tpp":0.0,"blow_tc":1.0,"blow_disp":0.75,"blow_cal":0.9886920467395401,"blow_perf":0.7286111111111111,"blow_oee":0.5402790080412112,"f1_tp":480.0,"f1_tf":0.0,"f1_tpp":480.0,"f1_tc":1.2,"f1_disp":null,"f1_cal":null,"f1_perf":null,"f1_oee":null,"f2_tp":480.0,"f2_tf":180.0,"f2_tpp":0.0,"f2_tc":0.86,"f2_disp":0.625,"f2_cal":0.9973753280839894,"f2_perf":0.8714666666666666,"f2_oee":0.5432370953630795,"sl_tp":480.0,"sl_tf":180.0,"sl_tpp":1.0,"sl_tc":0.33237776716037587,"sl_ciclos":1.0,"sl_disp":0.625,"sl_cal":0.9934857384277128,"sl_perf":0.9555860805860806,"sl_oee":0.5933507143139414,"po_tp":480.0,"po_tf":240.0,"po_tpp":0.0,"po_tc":1.0,"po_rollos":192.0,"po_disp":0.5,"po_cal":1.0,"po_perf":0.8,"po_oee":0.4,"n17_disp":0.625,"n17_cal":0.9963372151967308,"n17_perf":0.4819303575892708,"n17_oee":0.3001032189995367,"molido":60.0,"merma_con":2.4,"merma_sin":6.199999999999999,"merma_neto":51.400000000000006,"merma_proc":0.0,"pvp_cintas_pzas":0.4666666666666667,"pvp_po_pzas":0.41761363636363635,"cintas_100":444.0,"cintas_305":246.0},{"Supervisor":"Alejandra German C","Fecha":"2026-05-11","Turno":"B19","blow_tp":480.0,"blow_tf":120.0,"blow_tpp":0.0,"blow_tc":1.0,"blow_disp":0.75,"blow_cal":0.984594775619558,"blow_perf":1.225,"blow_oee":0.904596450100469,"f1_tp":0.0,"f1_tf":0.0,"f1_tpp":480.0,"f1_tc":null,"f1_disp":1.0,"f1_cal":null,"f1_perf":null,"f1_oee":null,"f2_tp":480.0,"f2_tf":120.0,"f2_tpp":0.0,"f2_tc":0.86,"f2_disp":0.75,"f2_cal":0.9949862120832289,"f2_perf":0.94815,"f2_oee":0.7075471327400351,"sl_tp":480.0,"sl_tf":120.0,"sl_tpp":0.0,"sl_tc":0.34465534465534464,"sl_ciclos":85.0,"sl_disp":0.75,"sl_cal":0.9885567072074771,"sl_perf":0.7311616954474097,"sl_oee":0.5420960985657957,"po_tp":480.0,"po_tf":200.0,"po_tpp":0.0,"po_tc":1.0,"po_rollos":68.0,"po_disp":0.5833333333333334,"po_cal":0.8120678818353237,"po_perf":0.24285714285714285,"po_oee":0.11504294992667087,"n17_disp":0.6111111111111112,"n17_cal":0.9838552740091883,"n17_perf":0.4845425959121524,"n17_oee":0.2913287596207231,"molido":0.0,"merma_con":9.0,"merma_sin":15.5,"merma_neto":-24.5,"merma_proc":29.9,"pvp_cintas_pzas":0.4666666666666667,"pvp_po_pzas":0.41761363636363635,"cintas_100":432.0,"cintas_305":162.0},{"Supervisor":"Ricardo Dominguez Barrera","Fecha":"2026-05-12","Turno":"C03/4D05","blow_tp":480.0,"blow_tf":0.0,"blow_tpp":0.0,"blow_tc":1.0,"blow_disp":1.0,"blow_cal":0.9888751545117429,"blow_perf":1.0,"blow_oee":0.9888751545117429,"f1_tp":480.0,"f1_tf":0.0,"f1_tpp":300.0,"f1_tc":1.2,"f1_disp":1.0,"f1_cal":0.9791511541325391,"f1_perf":0.8766666666666666,"f1_oee":0.8583891784561926,"f2_tp":480.0,"f2_tf":60.0,"f2_tpp":0.0,"f2_tc":0.86,"f2_disp":0.875,"f2_cal":0.9966785290628708,"f2_perf":0.8602047619047619,"f2_oee":0.7501791646896008,"sl_tp":480.0,"sl_tf":60.0,"sl_tpp":0.0,"sl_tc":0.33528936514011143,"sl_ciclos":99.0,"sl_disp":0.875,"sl_cal":0.9905953256990546,"sl_perf":0.8828798566789833,"sl_oee":0.7652545767825456,"po_tp":480.0,"po_tf":22.0,"po_tpp":0.0,"po_tc":1.0,"po_rollos":458.0,"po_disp":0.9541666666666667,"po_cal":0.9560536145901999,"po_perf":1.0,"po_oee":0.9122344905881491,"n17_disp":0.9323809523809524,"n17_cal":0.9865672444120747,"n17_perf":1.1491699333338201,"n17_oee":1.0570714407486257,"molido":100.0,"merma_con":16.8,"merma_sin":20.8,"merma_neto":62.400000000000006,"merma_proc":40.0,"pvp_cintas_pzas":0.815,"pvp_po_pzas":0.5568181818181818,"cintas_100":800.0,"cintas_305":406.0},{"Supervisor":"Alejandra German C","Fecha":"2026-05-12","Turno":"B19","blow_tp":480.0,"blow_tf":0.0,"blow_tpp":0.0,"blow_tc":1.0,"blow_disp":1.0,"blow_cal":0.9952311839104292,"blow_perf":1.0,"blow_oee":0.9952311839104292,"f1_tp":0.0,"f1_tf":0.0,"f1_tpp":480.0,"f1_tc":null,"f1_disp":1.0,"f1_cal":null,"f1_perf":null,"f1_oee":null,"f2_tp":480.0,"f2_tf":0.0,"f2_tpp":0.0,"f2_tc":0.86,"f2_disp":1.0,"f2_cal":0.9910927655876602,"f2_perf":0.8173583333333333,"f2_oee":0.8100779310594539,"sl_tp":480.0,"sl_tf":0.0,"sl_tpp":0.0,"sl_tc":0.32752961324389895,"sl_ciclos":103.0,"sl_disp":1.0,"sl_cal":0.9884684790422676,"sl_perf":0.9762495568947182,"sl_oee":0.9649919146694098,"po_tp":480.0,"po_tf":170.0,"po_tpp":0.0,"po_tc":1.0,"po_rollos":302.0,"po_disp":0.6458333333333334,"po_cal":0.8528537455410226,"po_perf":0.9741935483870968,"po_oee":0.5365871482362268,"n17_disp":0.8819444444444444,"n17_cal":0.9699510354714671,"n17_perf":0.8244110681526264,"n17_oee":0.7052366172882975,"molido":100.0,"merma_con":13.8,"merma_sin":15.4,"merma_neto":70.8,"merma_proc":99.0,"pvp_cintas_pzas":0.815,"pvp_po_pzas":0.5568181818181818,"cintas_100":564.0,"cintas_305":360.0},{"Supervisor":"Diana Epifanio P","Fecha":"2026-05-12","Turno":"A01","blow_tp":480.0,"blow_tf":120.0,"blow_tpp":0.0,"blow_tc":1.0,"blow_disp":0.75,"blow_cal":0.974005637331663,"blow_perf":0.8638888888888889,"blow_oee":0.6310744858544733,"f1_tp":480.0,"f1_tf":0.0,"f1_tpp":360.0,"f1_tc":1.2,"f1_disp":1.0,"f1_cal":0.9968847352024922,"f1_perf":0.9599999999999999,"f1_oee":0.9570093457943923,"f2_tp":480.0,"f2_tf":180.0,"f2_tpp":0.0,"f2_tc":0.86,"f2_disp":0.625,"f2_cal":0.9968376669009137,"f2_perf":0.8132733333333333,"f2_oee":0.5066884325954556,"sl_tp":480.0,"sl_tf":200.0,"sl_tpp":0.0,"sl_tc":0.3028366981855354,"sl_ciclos":90.0,"sl_disp":0.5833333333333334,"sl_cal":0.9880979355219337,"sl_perf":0.5580847723704867,"sl_oee":0.321674739998212,"po_tp":480.0,"po_tf":200.0,"po_tpp":0.0,"po_tc":1.0,"po_rollos":220.0,"po_disp":0.5833333333333334,"po_cal":0.8393574297188755,"po_perf":0.7857142857142857,"po_oee":0.3847054886211513,"n17_disp":0.6568627450980392,"n17_cal":0.966454402888392,"n17_perf":0.4751495509390309,"n17_oee":0.3016381878517294,"molido":80.0,"merma_con":4.2,"merma_sin":13.700000000000003,"merma_neto":62.099999999999994,"merma_proc":80.0,"pvp_cintas_pzas":0.815,"pvp_po_pzas":0.5568181818181818,"cintas_100":228.0,"cintas_305":288.0},{"Supervisor":"Ricardo Dominguez Barrera","Fecha":"2026-05-13","Turno":"C03/4D05","blow_tp":480.0,"blow_tf":85.0,"blow_tpp":0.0,"blow_tc":1.0,"blow_disp":0.8229166666666666,"blow_cal":0.9766980664353,"blow_perf":0.9974683544303797,"blow_oee":0.8017063295323087,"f1_tp":480.0,"f1_tf":0.0,"f1_tpp":480.0,"f1_tc":1.2,"f1_disp":null,"f1_cal":null,"f1_perf":null,"f1_oee":null,"f2_tp":480.0,"f2_tf":105.0,"f2_tpp":0.0,"f2_tc":0.86,"f2_disp":0.78125,"f2_cal":0.9946305841924399,"f2_perf":1.0620426666666667,"f2_oee":0.8252657171749713,"sl_tp":480.0,"sl_tf":80.0,"sl_tpp":0.0,"sl_tc":0.33368981233926615,"sl_ciclos":84.0,"sl_disp":0.8333333333333334,"sl_cal":0.9921412279350332,"sl_perf":0.9883107088989441,"sl_oee":0.8171198335902847,"po_tp":480.0,"po_tf":140.0,"po_tpp":0.0,"po_tc":1.0,"po_rollos":340.0,"po_disp":0.7083333333333334,"po_cal":0.9584569732937684,"po_perf":1.0,"po_oee":0.6789070227497527,"n17_disp":0.7864583333333334,"n17_cal":0.988690099905738,"n17_perf":0.8312559412340753,"n17_oee":0.6463543357160384,"molido":80.0,"merma_con":10.7,"merma_sin":20.200000000000003,"merma_neto":49.099999999999994,"merma_proc":28.0,"pvp_cintas_pzas":0.7233333333333334,"pvp_po_pzas":0.6960227272727273,"cintas_100":657.0,"cintas_305":350.0},{"Supervisor":"Alejandra German C","Fecha":"2026-05-13","Turno":"B19","blow_tp":480.0,"blow_tf":120.0,"blow_tpp":0.0,"blow_tc":1.0,"blow_disp":0.75,"blow_cal":0.9882635369431849,"blow_perf":1.0291666666666666,"blow_oee":0.7628159175780207,"f1_tp":0.0,"f1_tf":0.0,"f1_tpp":480.0,"f1_tc":null,"f1_disp":1.0,"f1_cal":null,"f1_perf":null,"f1_oee":null,"f2_tp":480.0,"f2_tf":120.0,"f2_tpp":0.0,"f2_tc":0.86,"f2_disp":0.75,"f2_cal":0.9958387516254876,"f2_perf":0.9147055555555555,"f2_oee":0.6831744289120069,"sl_tp":480.0,"sl_tf":200.0,"sl_tpp":0.0,"sl_tc":0.3426191642752152,"sl_ciclos":77.0,"sl_disp":0.5833333333333334,"sl_cal":0.9936280262038202,"sl_perf":0.8965201465201464,"sl_oee":0.5196377337892841,"po_tp":480.0,"po_tf":120.0,"po_tpp":0.0,"po_tc":1.0,"po_rollos":391.0,"po_disp":0.75,"po_cal":0.9679478827361563,"po_perf":1.086111111111111,"po_oee":0.7884742128121605,"n17_disp":0.6111111111111112,"n17_cal":0.990228583362196,"n17_perf":0.6735831274540129,"n17_oee":0.40761188482389515,"molido":0.0,"merma_con":6.9,"merma_sin":12.9,"merma_neto":-19.8,"merma_proc":24.6,"pvp_cintas_pzas":0.7233333333333334,"pvp_po_pzas":0.6960227272727273,"cintas_100":672.0,"cintas_305":270.0},{"Supervisor":"Diana Epifanio P","Fecha":"2026-05-13","Turno":"A01","blow_tp":480.0,"blow_tf":180.0,"blow_tpp":0.0,"blow_tc":1.0,"blow_disp":0.625,"blow_cal":0.9736434108527132,"blow_perf":1.0466666666666666,"blow_oee":0.6369250645994833,"f1_tp":480.0,"f1_tf":0.0,"f1_tpp":480.0,"f1_tc":1.2,"f1_disp":null,"f1_cal":null,"f1_perf":null,"f1_oee":null,"f2_tp":480.0,"f2_tf":200.0,"f2_tpp":0.0,"f2_tc":0.86,"f2_disp":0.5833333333333334,"f2_cal":0.9955827387020048,"f2_perf":0.8999285714285714,"f2_oee":0.5226394552044399,"sl_tp":480.0,"sl_tf":210.0,"sl_tpp":0.0,"sl_tc":0.33764803703454005,"sl_ciclos":56.0,"sl_disp":0.5625,"sl_cal":0.9947677254427599,"sl_perf":0.9367937027511495,"sl_oee":0.5241893292533598,"po_tp":480.0,"po_tf":245.0,"po_tpp":0.0,"po_tc":1.0,"po_rollos":256.0,"po_disp":0.4895833333333333,"po_cal":0.9720223820943246,"po_perf":1.0893617021276596,"po_oee":0.5184119371169731,"n17_disp":0.5651041666666666,"n17_cal":0.9920779091582463,"n17_perf":0.4836614719497154,"n17_oee":0.2711538542125087,"molido":0.0,"merma_con":1.1,"merma_sin":10.9,"merma_neto":-12.0,"merma_proc":14.0,"pvp_cintas_pzas":0.7233333333333334,"pvp_po_pzas":0.6960227272727273,"cintas_100":443.0,"cintas_305":209.0},{"Supervisor":"Ricardo Dominguez Barrera","Fecha":"2026-05-14","Turno":"C03/4D05","blow_tp":480.0,"blow_tf":0.0,"blow_tpp":0.0,"blow_tc":1.0,"blow_disp":1.0,"blow_cal":0.9896907216494846,"blow_perf":1.0,"blow_oee":0.9896907216494846,"f1_tp":480.0,"f1_tf":0.0,"f1_tpp":480.0,"f1_tc":1.2,"f1_disp":null,"f1_cal":null,"f1_perf":null,"f1_oee":null,"f2_tp":480.0,"f2_tf":0.0,"f2_tpp":0.0,"f2_tc":0.86,"f2_disp":1.0,"f2_cal":0.9855866829070239,"f2_perf":0.8698541666666666,"f2_oee":0.8573166827378534,"sl_tp":480.0,"sl_tf":0.0,"sl_tpp":0.0,"sl_tc":0.33847656952028043,"sl_ciclos":94.0,"sl_disp":0.7916666666666666,"sl_cal":0.9885497266155256,"sl_perf":0.7904838217338217,"sl_oee":0.6186341146462642,"po_tp":480.0,"po_tf":0.0,"po_tpp":0.0,"po_tc":1.0,"po_rollos":480.0,"po_disp":1.0,"po_cal":0.9923830250272035,"po_perf":1.0,"po_oee":0.9923830250272035,"n17_disp":0.9479166666666666,"n17_cal":0.9908238698119282,"n17_perf":1.1176920906607724,"n17_oee":1.0497570440617592,"molido":80.0,"merma_con":20.5,"merma_sin":32.6,"merma_neto":26.9,"merma_proc":7.0,"pvp_cintas_pzas":0.9563492063492064,"pvp_po_pzas":0.9744318181818182,"cintas_100":768.0,"cintas_305":353.0},{"Supervisor":"Diana Epifanio P","Fecha":"2026-05-14","Turno":"A01","blow_tp":480.0,"blow_tf":0.0,"blow_tpp":0.0,"blow_tc":1.0,"blow_disp":1.0,"blow_cal":0.9807692307692307,"blow_perf":1.009375,"blow_oee":0.9899639423076921,"f1_tp":480.0,"f1_tf":480.0,"f1_tpp":0.0,"f1_tc":1.2,"f1_disp":0.0,"f1_cal":null,"f1_perf":null,"f1_oee":null,"f2_tp":480.0,"f2_tf":90.0,"f2_tpp":0.0,"f2_tc":0.86,"f2_disp":0.8125,"f2_cal":0.994710114261532,"f2_perf":1.0366307692307692,"f2_oee":0.8378070276132037,"sl_tp":480.0,"sl_tf":80.0,"sl_tpp":0.0,"sl_tc":0.33370584218041843,"sl_ciclos":60.0,"sl_disp":0.8125,"sl_cal":0.993312035045852,"sl_perf":0.7383241758241758,"sl_oee":0.595876360309314,"po_tp":480.0,"po_tf":0.0,"po_tpp":0.0,"po_tc":1.0,"po_rollos":470.0,"po_disp":1.0,"po_cal":0.9911209766925638,"po_perf":0.9791666666666666,"po_oee":0.9704726230114687,"n17_disp":0.725,"n17_cal":0.9944566353257575,"n17_perf":1.0405132330634124,"n17_oee":0.7501903343540209,"molido":0.0,"merma_con":6.2,"merma_sin":18.2,"merma_neto":-24.4,"merma_proc":8.0,"pvp_cintas_pzas":0.9563492063492064,"pvp_po_pzas":0.9744318181818182,"cintas_100":693.0,"cintas_305":369.0},{"Supervisor":"Alejandra German C","Fecha":"2026-05-14","Turno":"B19","blow_tp":480.0,"blow_tf":0.0,"blow_tpp":20.0,"blow_tc":1.0,"blow_disp":1.0869565217391304,"blow_cal":0.9285285285285285,"blow_perf":1.0082608695652173,"blow_oee":1.0176075886850933,"f1_tp":480.0,"f1_tf":380.0,"f1_tpp":0.0,"f1_tc":1.2,"f1_disp":0.20833333333333334,"f1_cal":0.9903381642512078,"f1_perf":1.9679999999999997,"f1_oee":0.40603864734299516,"f2_tp":480.0,"f2_tf":100.0,"f2_tpp":0.0,"f2_tc":0.86,"f2_disp":0.7916666666666666,"f2_cal":0.9714360587002097,"f2_perf":0.8389526315789473,"f2_oee":0.6451994966369671,"sl_tp":480.0,"sl_tf":190.0,"sl_tpp":0.0,"sl_tc":0.2781280650133109,"sl_ciclos":65.0,"sl_disp":0.6041666666666666,"sl_cal":0.9805046778115911,"sl_perf":0.4241452991452991,"sl_oee":0.2512586884714398,"po_tp":480.0,"po_tf":0.0,"po_tpp":0.0,"po_tc":1.0,"po_rollos":508.0,"po_disp":1.0,"po_cal":0.9948464234178519,"po_perf":1.0583333333333333,"po_oee":1.05287913145056,"n17_disp":0.7184873949579832,"n17_cal":0.9869120533986716,"n17_perf":0.8709327061463944,"n17_oee":0.6175643340443067,"molido":50.0,"merma_con":16.599999999999998,"merma_sin":61.0,"merma_neto":-27.599999999999994,"merma_proc":5.0,"pvp_cintas_pzas":0.9563492063492064,"pvp_po_pzas":0.9744318181818182,"cintas_100":200.0,"cintas_305":532.0},{"Supervisor":"Ricardo Dominguez Barrera","Fecha":"2026-05-15","Turno":"C03/4D05","blow_tp":480.0,"blow_tf":43.0,"blow_tpp":0.0,"blow_tc":1.0,"blow_disp":0.9104166666666667,"blow_cal":0.9924005364327224,"blow_perf":1.0160183066361557,"blow_oee":0.9179704962002682,"f1_tp":480.0,"f1_tf":216.0,"f1_tpp":0.0,"f1_tc":1.2,"f1_disp":0.55,"f1_cal":0.9937069223853761,"f1_perf":1.5072727272727273,"f1_oee":0.8237830386574769,"f2_tp":480.0,"f2_tf":117.0,"f2_tpp":0.0,"f2_tc":0.86,"f2_disp":0.75625,"f2_cal":0.9969950633183087,"f2_perf":1.1004683195592286,"f2_oee":0.8297283707161766,"sl_tp":480.0,"sl_tf":118.0,"sl_tpp":0.0,"sl_tc":0.26600383743240885,"sl_ciclos":61.0,"sl_disp":0.8125,"sl_cal":0.9778722012207164,"sl_perf":0.45437019121229644,"sl_oee":0.36100673297799996,"po_tp":480.0,"po_tf":62.0,"po_tpp":0.0,"po_tc":1.0,"po_rollos":418.0,"po_disp":0.8708333333333333,"po_cal":0.9925018745313672,"po_perf":1.0,"po_oee":0.8643037157377322,"n17_disp":0.78,"n17_cal":0.9904737078716629,"n17_perf":0.9195083963058618,"n17_oee":0.7103841347523909,"molido":40.0,"merma_con":10.5,"merma_sin":14.4,"merma_neto":15.1,"merma_proc":6.0,"pvp_cintas_pzas":0.7403100775193798,"pvp_po_pzas":0.6960227272727273,"cintas_100":136.0,"cintas_305":578.0},{"Supervisor":"Alejandra German C","Fecha":"2026-05-15","Turno":"B19","blow_tp":480.0,"blow_tf":0.0,"blow_tpp":0.0,"blow_tc":1.0,"blow_disp":1.0,"blow_cal":0.9918319719953325,"blow_perf":1.0625,"blow_oee":1.0538214702450408,"f1_tp":480.0,"f1_tf":140.0,"f1_tpp":0.0,"f1_tc":1.2,"f1_disp":0.7083333333333334,"f1_cal":0.9979010494752624,"f1_perf":1.1745882352941177,"f1_oee":0.8302536731634184,"f2_tp":480.0,"f2_tf":0.0,"f2_tpp":0.0,"f2_tc":0.86,"f2_disp":1.0,"f2_cal":0.9895339652448657,"f2_perf":0.8978041666666667,"f2_oee":0.888407717055029,"sl_tp":480.0,"sl_tf":0.0,"sl_tpp":0.0,"sl_tc":0.27615241900956183,"sl_ciclos":78.0,"sl_disp":1.0,"sl_cal":0.9855783735945451,"sl_perf":0.5315934065934065,"sl_oee":0.5239269650839133,"po_tp":480.0,"po_tf":0.0,"po_tpp":0.0,"po_tc":1.0,"po_rollos":512.0,"po_disp":1.0,"po_cal":1.0,"po_perf":1.0666666666666667,"po_oee":1.0666666666666667,"n17_disp":0.9416666666666667,"n17_cal":0.9930269243472015,"n17_perf":1.2556323030838212,"n17_oee":1.1741422108065183,"molido":50.0,"merma_con":10.2,"merma_sin":20.4,"merma_neto":19.4,"merma_proc":0.0,"pvp_cintas_pzas":0.7403100775193798,"pvp_po_pzas":0.6960227272727273,"cintas_100":240.0,"cintas_305":684.0},{"Supervisor":"Diana Epifanio P","Fecha":"2026-05-15","Turno":"A01","blow_tp":480.0,"blow_tf":90.0,"blow_tpp":0.0,"blow_tc":1.0,"blow_disp":0.8125,"blow_cal":0.9913253012048192,"blow_perf":1.0548717948717947,"blow_oee":0.8496483935742971,"f1_tp":480.0,"f1_tf":300.0,"f1_tpp":0.0,"f1_tc":1.2,"f1_disp":0.375,"f1_cal":0.975609756097561,"f1_perf":1.3333333333333333,"f1_oee":0.4878048780487805,"f2_tp":480.0,"f2_tf":240.0,"f2_tpp":0.0,"f2_tc":0.86,"f2_disp":0.5,"f2_cal":0.9457530335474661,"f2_perf":0.9495833333333333,"f2_oee":0.4490356590530573,"sl_tp":480.0,"sl_tf":200.0,"sl_tpp":0.0,"sl_tc":0.2713266115327971,"sl_ciclos":57.0,"sl_disp":0.5833333333333334,"sl_cal":0.9862629679586652,"sl_perf":1.315934065934066,"sl_oee":0.7570832718785266,"po_tp":480.0,"po_tf":0.0,"po_tpp":340.0,"po_tc":1.0,"po_rollos":140.0,"po_disp":1.0,"po_cal":0.7267759562841529,"po_perf":1.0,"po_oee":0.7267759562841529,"n17_disp":0.5970873786407767,"n17_cal":0.9537101582109975,"n17_perf":0.526403665748581,"n17_oee":0.29975967170535517,"molido":60.0,"merma_con":20.5,"merma_sin":12.7,"merma_neto":26.8,"merma_proc":100.0,"pvp_cintas_pzas":0.7403100775193798,"pvp_po_pzas":0.6960227272727273,"cintas_100":154.0,"cintas_305":525.0},{"Supervisor":"Ricardo Dominguez Barrera","Fecha":"2026-05-16","Turno":"C03/4D05","blow_tp":480.0,"blow_tf":0.0,"blow_tpp":0.0,"blow_tc":1.0,"blow_disp":1.0,"blow_cal":0.9949727691663176,"blow_perf":0.9895833333333334,"blow_oee":0.9846084694875018,"f1_tp":480.0,"f1_tf":420.0,"f1_tpp":0.0,"f1_tc":1.2,"f1_disp":0.125,"f1_cal":0.8379970544918998,"f1_perf":1.1380000000000001,"f1_oee":0.11920508100147276,"f2_tp":480.0,"f2_tf":0.0,"f2_tpp":0.0,"f2_tc":0.86,"f2_disp":1.0,"f2_cal":0.9857549857549858,"f2_perf":0.9918666666666667,"f2_oee":0.9777375118708452,"sl_tp":480.0,"sl_tf":0.0,"sl_tpp":0.0,"sl_tc":0.2575154730327144,"sl_ciclos":78.0,"sl_disp":1.0,"sl_cal":0.9790768481691039,"sl_perf":0.4978632478632478,"sl_oee":0.487446379537182,"po_tp":480.0,"po_tf":0.0,"po_tpp":0.0,"po_tc":1.0,"po_rollos":504.0,"po_disp":1.0,"po_cal":0.9917149958574979,"po_perf":1.05,"po_oee":1.041300745650373,"n17_disp":0.825,"n17_cal":0.9831902195815557,"n17_perf":1.1322234586833189,"n17_oee":0.9183826005405485,"molido":70.0,"merma_con":16.5,"merma_sin":37.9,"merma_neto":15.600000000000001,"merma_proc":8.0,"pvp_cintas_pzas":1.0637254901960784,"pvp_po_pzas":0.8352272727272727,"cintas_100":123.0,"cintas_305":805.0},{"Supervisor":"Alejandra German C","Fecha":"2026-05-16","Turno":"B19","blow_tp":240.0,"blow_tf":0.0,"blow_tpp":0.0,"blow_tc":1.0,"blow_disp":1.0,"blow_cal":0.9952474140341068,"blow_perf":1.4833333333333334,"blow_oee":1.4762836641505919,"f1_tp":240.0,"f1_tf":240.0,"f1_tpp":0.0,"f1_tc":1.2,"f1_disp":0.0,"f1_cal":0.0,"f1_perf":null,"f1_oee":null,"f2_tp":240.0,"f2_tf":0.0,"f2_tpp":0.0,"f2_tc":0.86,"f2_disp":1.0,"f2_cal":0.9973009446693657,"f2_perf":1.0592333333333335,"f2_oee":1.0563744039586147,"sl_tp":240.0,"sl_tf":0.0,"sl_tpp":0.0,"sl_tc":0.3844360453907578,"sl_ciclos":68.0,"sl_disp":1.0,"sl_cal":0.9964502022291317,"sl_perf":1.3086843711843714,"sl_oee":1.304038806320771,"po_tp":240.0,"po_tf":0.0,"po_tpp":0.0,"po_tc":1.0,"po_rollos":280.0,"po_disp":1.0,"po_cal":1.0,"po_perf":1.1666666666666667,"po_oee":1.1666666666666667,"n17_disp":0.8,"n17_cal":0.9868444166302494,"n17_perf":1.619071014368808,"n17_oee":1.2782169525261862,"molido":40.0,"merma_con":14.1,"merma_sin":15.0,"merma_neto":10.899999999999999,"merma_proc":0.0,"pvp_cintas_pzas":1.0637254901960784,"pvp_po_pzas":0.8352272727272727,"cintas_100":816.0,"cintas_305":1.0},{"Supervisor":"Diana Epifanio P","Fecha":"2026-05-16","Turno":"A01","blow_tp":480.0,"blow_tf":90.0,"blow_tpp":0.0,"blow_tc":1.0,"blow_disp":0.8125,"blow_cal":0.9773653236758715,"blow_perf":1.107179487179487,"blow_oee":0.8792215557567526,"f1_tp":480.0,"f1_tf":400.0,"f1_tpp":0.0,"f1_tc":1.2,"f1_disp":0.16666666666666666,"f1_cal":0.8409090909090909,"f1_perf":1.0545,"f1_oee":0.1477897727272727,"f2_tp":480.0,"f2_tf":90.0,"f2_tpp":0.0,"f2_tc":0.86,"f2_disp":0.8125,"f2_cal":0.995341300384849,"f2_perf":1.0836,"f2_oee":0.8763233643913306,"sl_tp":480.0,"sl_tf":90.0,"sl_tpp":0.0,"sl_tc":0.2801340316346319,"sl_ciclos":68.0,"sl_disp":0.8125,"sl_cal":0.9853920743376456,"sl_perf":0.5983375598760214,"sl_oee":0.4790476350402909,"po_tp":480.0,"po_tf":90.0,"po_tpp":0.0,"po_tc":1.0,"po_rollos":428.0,"po_disp":0.8125,"po_cal":0.9975466143277724,"po_perf":1.0974358974358975,"po_oee":0.8894790644422637,"n17_disp":0.6833333333333333,"n17_cal":0.9872995814268445,"n17_perf":0.8583186117824806,"n17_oee":0.5790686975315374,"molido":45.0,"merma_con":17.6,"merma_sin":24.799999999999997,"merma_neto":2.6000000000000014,"merma_proc":2.0,"pvp_cintas_pzas":1.0637254901960784,"pvp_po_pzas":0.8352272727272727,"cintas_100":239.0,"cintas_305":594.0},{"Supervisor":"Alejandra German C","Fecha":"2026-05-18","Turno":"B19","blow_tp":480.0,"blow_tf":120.0,"blow_tpp":0.0,"blow_tc":1.0,"blow_disp":0.75,"blow_cal":0.9971641261963842,"blow_perf":0.7813888888888889,"blow_oee":0.5843797264563393,"f1_tp":480.0,"f1_tf":0.0,"f1_tpp":480.0,"f1_tc":1.2,"f1_disp":null,"f1_cal":null,"f1_perf":null,"f1_oee":null,"f2_tp":480.0,"f2_tf":120.0,"f2_tpp":0.0,"f2_tc":0.86,"f2_disp":0.75,"f2_cal":0.9692609548724658,"f2_perf":0.7080666666666666,"f2_oee":0.5147260300850229,"sl_tp":480.0,"sl_tf":120.0,"sl_tpp":0.0,"sl_tc":0.3524524256231574,"sl_ciclos":103.0,"sl_disp":0.75,"sl_cal":0.9929894120510282,"sl_perf":1.2042124542124544,"sl_oee":0.896827662669713,"po_tp":480.0,"po_tf":120.0,"po_tpp":0.0,"po_tc":1.0,"po_rollos":249.0,"po_disp":0.75,"po_cal":0.972256473489519,"po_perf":0.6916666666666667,"po_oee":0.5043580456226879,"n17_disp":0.75,"n17_cal":0.9879008133510813,"n17_perf":0.756257575314929,"n17_oee":0.5603306053174012,"molido":100.0,"merma_con":10.8,"merma_sin":21.0,"merma_neto":68.2,"merma_proc":13.5,"pvp_cintas_pzas":0.7162698412698413,"pvp_po_pzas":0.9744318181818182,"cintas_100":960.0,"cintas_305":270.0},{"Supervisor":"Diana Epifanio P","Fecha":"2026-05-18","Turno":"A01","blow_tp":480.0,"blow_tf":40.0,"blow_tpp":200.0,"blow_tc":1.0,"blow_disp":2.2857142857142856,"blow_cal":0.8545773105562855,"blow_perf":0.8129166666666666,"blow_oee":1.5878860313288694,"f1_tp":480.0,"f1_tf":0.0,"f1_tpp":480.0,"f1_tc":1.2,"f1_disp":null,"f1_cal":null,"f1_perf":null,"f1_oee":null,"f2_tp":480.0,"f2_tf":240.0,"f2_tpp":0.0,"f2_tc":0.86,"f2_disp":0.5,"f2_cal":0.9930232558139535,"f2_perf":0.9180499999999999,"f2_oee":0.45582249999999996,"sl_tp":480.0,"sl_tf":60.0,"sl_tpp":0.0,"sl_tc":0.32779526574769596,"sl_ciclos":75.0,"sl_disp":0.8333333333333334,"sl_cal":0.9922053190343167,"sl_perf":0.6603708791208792,"sl_oee":0.5460195823325869,"po_tp":480.0,"po_tf":0.0,"po_tpp":0.0,"po_tc":1.0,"po_rollos":512.0,"po_disp":1.0,"po_cal":1.0,"po_perf":1.0666666666666667,"po_oee":1.0666666666666667,"n17_disp":0.7906976744186046,"n17_cal":0.9951555981620556,"n17_perf":0.6830452581832885,"n17_oee":0.5374659214951388,"molido":65.0,"merma_con":7.7,"merma_sin":41.1,"merma_neto":16.199999999999996,"merma_proc":0.0,"pvp_cintas_pzas":0.7162698412698413,"pvp_po_pzas":0.9744318181818182,"cintas_100":592.0,"cintas_305":375.0},{"Supervisor":"Ricardo Dominguez Barrera","Fecha":"2026-05-19","Turno":"C03/4D05","blow_tp":480.0,"blow_tf":50.0,"blow_tpp":0.0,"blow_tc":1.0,"blow_disp":0.8958333333333334,"blow_cal":0.9753705815279361,"blow_perf":0.9946511627906977,"blow_oee":0.8690958285822881,"f1_tp":480.0,"f1_tf":0.0,"f1_tpp":480.0,"f1_tc":1.2,"f1_disp":null,"f1_cal":null,"f1_perf":null,"f1_oee":null,"f2_tp":480.0,"f2_tf":30.0,"f2_tpp":0.0,"f2_tc":0.86,"f2_disp":0.9375,"f2_cal":0.9911523067200336,"f2_perf":0.8991777777777777,"f2_oee":0.8355207455585982,"sl_tp":480.0,"sl_tf":150.0,"sl_tpp":0.0,"sl_tc":0.33527277212964773,"sl_ciclos":89.0,"sl_disp":0.7916666666666666,"sl_cal":0.989152713418816,"sl_perf":0.8452985693551731,"sl_oee":0.6619357540419809,"po_tp":480.0,"po_tf":56.0,"po_tpp":0.0,"po_tc":1.0,"po_rollos":424.0,"po_disp":0.8833333333333333,"po_cal":0.9415614773258532,"po_perf":1.0,"po_oee":0.8317126383045036,"n17_disp":0.8770833333333333,"n17_cal":0.982642381501095,"n17_perf":0.9749514149087584,"n17_oee":0.8402709005449827,"molido":100.0,"merma_con":18.3,"merma_sin":27.1,"merma_neto":54.6,"merma_proc":50.0,"pvp_cintas_pzas":1.007936507936508,"pvp_po_pzas":0.9744318181818182,"cintas_100":709.0,"cintas_305":360.0},{"Supervisor":"Diana Epifanio P","Fecha":"2026-05-19","Turno":"A01","blow_tp":480.0,"blow_tf":20.0,"blow_tpp":0.0,"blow_tc":1.0,"blow_disp":0.9583333333333334,"blow_cal":0.9764930114358322,"blow_perf":1.002391304347826,"blow_oee":0.9380435991105464,"f1_tp":480.0,"f1_tf":180.0,"f1_tpp":0.0,"f1_tc":1.2,"f1_disp":0.625,"f1_cal":0.9957298750593072,"f1_perf":1.2591999999999999,"f1_oee":0.7836394116716747,"f2_tp":480.0,"f2_tf":360.0,"f2_tpp":0.0,"f2_tc":0.86,"f2_disp":0.25,"f2_cal":0.9962880475129918,"f2_perf":0.9617666666666665,"f2_oee":0.23954915862410292,"sl_tp":480.0,"sl_tf":60.0,"sl_tpp":0.0,"sl_tc":0.3256499597963013,"sl_ciclos":84.0,"sl_disp":0.9166666666666666,"sl_cal":0.9916358378135639,"sl_perf":0.7629513343799059,"sl_oee":0.6935223952055617,"po_tp":480.0,"po_tf":60.0,"po_tpp":0.0,"po_tc":1.0,"po_rollos":448.0,"po_disp":0.875,"po_cal":0.9826829831447703,"po_perf":1.0666666666666667,"po_oee":0.9171707842684523,"n17_disp":0.725,"n17_cal":0.9923544965176302,"n17_perf":0.8559692309032433,"n17_oee":0.615833063496489,"molido":110.0,"merma_con":7.95,"merma_sin":20.4,"merma_neto":81.65,"merma_proc":15.0,"pvp_cintas_pzas":1.007936507936508,"pvp_po_pzas":0.9744318181818182,"cintas_100":588.0,"cintas_305":396.0},{"Supervisor":"Ricardo Dominguez Barrera","Fecha":"2026-05-20","Turno":"C03/4D05","blow_tp":480.0,"blow_tf":0.0,"blow_tpp":0.0,"blow_tc":1.0,"blow_disp":1.0,"blow_cal":0.9879783610498898,"blow_perf":1.0272916666666667,"blow_oee":1.014941937153543,"f1_tp":480.0,"f1_tf":0.0,"f1_tpp":480.0,"f1_tc":1.2,"f1_disp":null,"f1_cal":null,"f1_perf":null,"f1_oee":null,"f2_tp":480.0,"f2_tf":0.0,"f2_tpp":60.0,"f2_tc":0.86,"f2_disp":1.0,"f2_cal":0.9899629063931922,"f2_perf":0.9290047619047618,"f2_oee":0.9196802541483534,"sl_tp":480.0,"sl_tf":0.0,"sl_tpp":480.0,"sl_tc":0.33710251101555455,"sl_ciclos":92.0,"sl_disp":1.0,"sl_cal":0.9911702302146266,"sl_perf":0.7753357753357755,"sl_oee":0.7684897389331966,"po_tp":480.0,"po_tf":0.0,"po_tpp":0.0,"po_tc":1.0,"po_rollos":508.0,"po_disp":1.0,"po_cal":0.9917796958487464,"po_perf":1.0583333333333333,"po_oee":1.0496335114399233,"n17_disp":1.0,"n17_cal":0.9927659255631239,"n17_perf":1.136495545978445,"n17_oee":1.1282740526016588,"molido":80.0,"merma_con":10.8,"merma_sin":21.4,"merma_neto":47.800000000000004,"merma_proc":8.0,"pvp_cintas_pzas":0.705,"pvp_po_pzas":1.1136363636363635,"cintas_100":746.0,"cintas_305":358.0},{"Supervisor":"Alejandra German C","Fecha":"2026-05-19","Turno":"B19","blow_tp":480.0,"blow_tf":60.0,"blow_tpp":0.0,"blow_tc":1.0,"blow_disp":0.875,"blow_cal":0.9950612406163571,"blow_perf":1.1992857142857143,"blow_oee":1.0441923893717897,"f1_tp":480.0,"f1_tf":480.0,"f1_tpp":0.0,"f1_tc":1.2,"f1_disp":0.0,"f1_cal":null,"f1_perf":null,"f1_oee":null,"f2_tp":480.0,"f2_tf":0.0,"f2_tpp":0.0,"f2_tc":0.86,"f2_disp":1.0,"f2_cal":0.9790296783365915,"f2_perf":0.9870291666666666,"f2_oee":0.9663308475505006,"sl_tp":480.0,"sl_tf":100.0,"sl_tpp":0.0,"sl_tc":0.33577533577533575,"sl_ciclos":90.0,"sl_disp":0.875,"sl_cal":0.991797467610466,"sl_perf":0.7554945054945055,"sl_oee":0.655635345175188,"po_tp":480.0,"po_tf":0.0,"po_tpp":0.0,"po_tc":1.0,"po_rollos":512.0,"po_disp":1.0,"po_cal":1.0,"po_perf":1.0666666666666667,"po_oee":1.0666666666666667,"n17_disp":0.75,"n17_cal":0.9922274392539061,"n17_perf":1.140574412123824,"n17_oee":0.8487819211651133,"molido":100.0,"merma_con":10.7,"merma_sin":25.0,"merma_neto":64.3,"merma_proc":0.0,"pvp_cintas_pzas":1.007936507936508,"pvp_po_pzas":0.9744318181818182,"cintas_100":720.0,"cintas_305":360.0},{"Supervisor":"Diana Epifanio P","Fecha":"2026-05-20","Turno":"A01","blow_tp":480.0,"blow_tf":0.0,"blow_tpp":0.0,"blow_tc":1.0,"blow_disp":1.0,"blow_cal":0.9943132862312598,"blow_perf":1.2020833333333334,"blow_oee":1.1952474294904936,"f1_tp":480.0,"f1_tf":480.0,"f1_tpp":0.0,"f1_tc":1.2,"f1_disp":0.0,"f1_cal":null,"f1_perf":null,"f1_oee":null,"f2_tp":480.0,"f2_tf":40.0,"f2_tpp":0.0,"f2_tc":0.86,"f2_disp":0.9166666666666666,"f2_cal":0.9945493478684058,"f2_perf":0.9985772727272727,"f2_oee":0.9103731774381936,"sl_tp":480.0,"sl_tf":60.0,"sl_tpp":0.0,"sl_tc":0.3568106312292359,"sl_ciclos":80.0,"sl_disp":0.625,"sl_cal":0.994047179699707,"sl_perf":0.7991071428571429,"sl_oee":0.4964688760218961,"po_tp":480.0,"po_tf":0.0,"po_tpp":0.0,"po_tc":1.0,"po_rollos":512.0,"po_disp":1.0,"po_cal":1.0,"po_perf":1.0666666666666667,"po_oee":1.0666666666666667,"n17_disp":0.7083333333333334,"n17_cal":0.9965584462927218,"n17_perf":1.104161379203279,"n17_oee":0.7794226218649678,"molido":54.0,"merma_con":9.4,"merma_sin":13.7,"merma_neto":30.900000000000002,"merma_proc":0.0,"pvp_cintas_pzas":0.705,"pvp_po_pzas":1.1136363636363635,"cintas_100":871.0,"cintas_305":204.0},{"Supervisor":"Alejandra German C","Fecha":"2026-05-20","Turno":"B19","blow_tp":480.0,"blow_tf":15.0,"blow_tpp":0.0,"blow_tc":1.0,"blow_disp":0.96875,"blow_cal":0.9875502008032129,"blow_perf":1.0576344086021505,"blow_oee":1.0118274765729587,"f1_tp":480.0,"f1_tf":480.0,"f1_tpp":0.0,"f1_tc":1.2,"f1_disp":0.0,"f1_cal":null,"f1_perf":null,"f1_oee":null,"f2_tp":480.0,"f2_tf":0.0,"f2_tpp":0.0,"f2_tc":0.86,"f2_disp":1.0,"f2_cal":0.9969647443380808,"f2_perf":0.7650416666666666,"f2_oee":0.7627195696163125,"sl_tp":480.0,"sl_tf":90.0,"sl_tpp":0.0,"sl_tc":0.2675563935617555,"sl_ciclos":60.0,"sl_disp":0.8125,"sl_cal":0.9789635523754401,"sl_perf":0.4435490435490435,"sl_oee":0.3528024072019691,"po_tp":480.0,"po_tf":30.0,"po_tpp":0.0,"po_tc":1.0,"po_rollos":472.0,"po_disp":0.9375,"po_cal":0.9830099747889949,"po_perf":1.048888888888889,"po_oee":0.9666264752091784,"n17_disp":0.74375,"n17_cal":0.9882123454509631,"n17_perf":0.8999632605121909,"n17_oee":0.661457635839771,"molido":100.0,"merma_con":13.8,"merma_sin":21.3,"merma_neto":64.9,"merma_proc":15.5,"pvp_cintas_pzas":0.705,"pvp_po_pzas":1.1136363636363635,"cintas_100":150.0,"cintas_305":596.0},{"Supervisor":"Ricardo Dominguez Barrera","Fecha":"2026-05-21","Turno":"C03/4D05","blow_tp":480.0,"blow_tf":84.0,"blow_tpp":0.0,"blow_tc":1.0,"blow_disp":0.825,"blow_cal":0.9698972099853157,"blow_perf":1.0007575757575757,"blow_oee":0.8007713839941263,"f1_tp":480.0,"f1_tf":0.0,"f1_tpp":480.0,"f1_tc":1.2,"f1_disp":null,"f1_cal":null,"f1_perf":null,"f1_oee":null,"f2_tp":480.0,"f2_tf":161.0,"f2_tpp":0.0,"f2_tc":0.86,"f2_disp":0.6645833333333333,"f2_cal":0.9982926829268293,"f2_perf":1.1034420062695924,"f2_oee":0.7320771412601625,"sl_tp":480.0,"sl_tf":120.0,"sl_tpp":0.0,"sl_tc":0.33540568545298916,"sl_ciclos":88.0,"sl_disp":0.75,"sl_cal":0.9902277598740815,"sl_perf":0.9847883597883598,"sl_oee":0.7313735785974739,"po_tp":480.0,"po_tf":120.0,"po_tpp":0.0,"po_tc":1.0,"po_rollos":360.0,"po_disp":0.75,"po_cal":0.9884393063583815,"po_perf":1.0,"po_oee":0.7413294797687862,"n17_disp":0.7473958333333334,"n17_cal":0.9931447185947593,"n17_perf":0.8124098691465959,"n17_oee":0.6030292808379082,"molido":80.0,"merma_con":14.3,"merma_sin":27.3,"merma_neto":38.400000000000006,"merma_proc":8.0,"pvp_cintas_pzas":null,"pvp_po_pzas":0.0,"cintas_100":702.0,"cintas_305":355.0}];
+const CDG_RAW = [{"fecha":"2026-04-01","semana":14.0,"cap_cintas":556800.0,"prog_pzas":2448.0,"pzas_100":1488.0,"pzas_305":1350.0,"prod_pzas":2838.0,"prod_mts":560550.0,"pvp_cin_pzas":1.1593137254901962,"pvp_cin_mts":1.0067349137931034,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":1800.0,"prod_po_mts":198450.0,"pvp_po":1.2528409090909092,"obj_po":0.95},{"fecha":"2026-04-02","semana":14.0,"cap_cintas":556800.0,"prog_pzas":2448.0,"pzas_100":1728.0,"pzas_305":936.0,"prod_pzas":2664.0,"prod_mts":458280.0,"pvp_cin_pzas":1.088235294117647,"pvp_cin_mts":0.8230603448275862,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":1400.0,"prod_po_mts":154350.0,"pvp_po":0.9744318181818182,"obj_po":0.95},{"fecha":"2026-04-03","semana":14.0,"cap_cintas":0.0,"prog_pzas":2448.0,"pzas_100":0.0,"pzas_305":0.0,"prod_pzas":0.0,"prod_mts":0.0,"pvp_cin_pzas":0.0,"pvp_cin_mts":0.0,"obj_cin":0.95,"plan_po":0.0,"rollos_18c":null,"prod_po_mts":0.0,"pvp_po":null,"obj_po":0.95},{"fecha":"2026-04-04","semana":14.0,"cap_cintas":290000.0,"prog_pzas":1962.0,"pzas_100":2016.0,"pzas_305":162.0,"prod_pzas":2178.0,"prod_mts":251010.0,"pvp_cin_pzas":1.110091743119266,"pvp_cin_mts":0.865551724137931,"obj_cin":0.95,"plan_po":105600.0,"rollos_18c":400.0,"prod_po_mts":44100.0,"pvp_po":0.41761363636363635,"obj_po":0.95},{"fecha":"2026-04-05","semana":15.0,"cap_cintas":0.0,"prog_pzas":0.0,"pzas_100":0.0,"pzas_305":0.0,"prod_pzas":0.0,"prod_mts":0.0,"pvp_cin_pzas":0.0,"pvp_cin_mts":0.0,"obj_cin":0.95,"plan_po":0.0,"rollos_18c":0.0,"prod_po_mts":0.0,"pvp_po":null,"obj_po":0.95},{"fecha":"2026-04-06","semana":15.0,"cap_cintas":371200.0,"prog_pzas":2448.0,"pzas_100":0.0,"pzas_305":792.0,"prod_pzas":792.0,"prod_mts":241560.0,"pvp_cin_pzas":0.3235294117647059,"pvp_cin_mts":0.6507543103448276,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":1800.0,"prod_po_mts":198450.0,"pvp_po":1.2528409090909092,"obj_po":0.95},{"fecha":"2026-04-07","semana":15.0,"cap_cintas":556800.0,"prog_pzas":2448.0,"pzas_100":1392.0,"pzas_305":1260.0,"prod_pzas":2652.0,"prod_mts":523500.0,"pvp_cin_pzas":1.0833333333333333,"pvp_cin_mts":0.9401939655172413,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":1800.0,"prod_po_mts":198450.0,"pvp_po":1.2528409090909092,"obj_po":0.95},{"fecha":"2026-04-08","semana":15.0,"cap_cintas":556800.0,"prog_pzas":2448.0,"pzas_100":1728.0,"pzas_305":1188.0,"prod_pzas":2916.0,"prod_mts":535140.0,"pvp_cin_pzas":1.1911764705882353,"pvp_cin_mts":0.9610991379310345,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":1200.0,"prod_po_mts":132300.0,"pvp_po":0.8352272727272727,"obj_po":0.95},{"fecha":"2026-04-09","semana":15.0,"cap_cintas":556800.0,"prog_pzas":2448.0,"pzas_100":1584.0,"pzas_305":612.0,"prod_pzas":2196.0,"prod_mts":345060.0,"pvp_cin_pzas":0.8970588235294118,"pvp_cin_mts":0.6197198275862069,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":600.0,"prod_po_mts":66150.0,"pvp_po":0.41761363636363635,"obj_po":0.95},{"fecha":"2026-04-10","semana":15.0,"cap_cintas":556800.0,"prog_pzas":2448.0,"pzas_100":1488.0,"pzas_305":1422.0,"prod_pzas":2910.0,"prod_mts":582510.0,"pvp_cin_pzas":1.1887254901960784,"pvp_cin_mts":1.0461745689655173,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":1400.0,"prod_po_mts":154350.0,"pvp_po":0.9744318181818182,"obj_po":0.95},{"fecha":"2026-04-11","semana":15.0,"cap_cintas":371200.0,"prog_pzas":2616.0,"pzas_100":0.0,"pzas_305":1566.0,"prod_pzas":1566.0,"prod_mts":477630.0,"pvp_cin_pzas":0.5986238532110092,"pvp_cin_mts":1.28671875,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":1400.0,"prod_po_mts":154350.0,"pvp_po":0.9744318181818182,"obj_po":0.95},{"fecha":"2026-04-12","semana":16.0,"cap_cintas":0.0,"prog_pzas":0.0,"pzas_100":0.0,"pzas_305":0.0,"prod_pzas":0.0,"prod_mts":0.0,"pvp_cin_pzas":0.0,"pvp_cin_mts":0.0,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":1000.0,"prod_po_mts":110250.0,"pvp_po":0.6960227272727273,"obj_po":0.95},{"fecha":"2026-04-13","semana":16.0,"cap_cintas":371200.0,"prog_pzas":2616.0,"pzas_100":2304.0,"pzas_305":324.0,"prod_pzas":2628.0,"prod_mts":329220.0,"pvp_cin_pzas":1.0045871559633028,"pvp_cin_mts":0.8869073275862069,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":600.0,"prod_po_mts":66150.0,"pvp_po":0.41761363636363635,"obj_po":0.95},{"fecha":"2026-04-14","semana":16.0,"cap_cintas":556800.0,"prog_pzas":2448.0,"pzas_100":1680.0,"pzas_305":882.0,"prod_pzas":2562.0,"prod_mts":437010.0,"pvp_cin_pzas":1.0465686274509804,"pvp_cin_mts":0.7848599137931035,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":null,"prod_po_mts":152256.0,"pvp_po":0.9612121212121212,"obj_po":0.95},{"fecha":"2026-04-15","semana":16.0,"cap_cintas":556800.0,"prog_pzas":2448.0,"pzas_100":2688.0,"pzas_305":972.0,"prod_pzas":3660.0,"prod_mts":565260.0,"pvp_cin_pzas":1.4950980392156863,"pvp_cin_mts":1.0151939655172413,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":200.0,"prod_po_mts":22050.0,"pvp_po":0.13920454545454544,"obj_po":0.95},{"fecha":"2026-04-16","semana":16.0,"cap_cintas":556800.0,"prog_pzas":2448.0,"pzas_100":1632.0,"pzas_305":1332.0,"prod_pzas":2964.0,"prod_mts":569460.0,"pvp_cin_pzas":1.2107843137254901,"pvp_cin_mts":1.0227370689655173,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":1200.0,"prod_po_mts":132300.0,"pvp_po":0.8352272727272727,"obj_po":0.95},{"fecha":"2026-04-17","semana":16.0,"cap_cintas":556800.0,"prog_pzas":2448.0,"pzas_100":384.0,"pzas_305":2340.0,"prod_pzas":2724.0,"prod_mts":752100.0,"pvp_cin_pzas":1.1127450980392157,"pvp_cin_mts":1.3507543103448276,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":600.0,"prod_po_mts":66150.0,"pvp_po":0.41761363636363635,"obj_po":0.95},{"fecha":"2026-04-18","semana":16.0,"cap_cintas":556800.0,"prog_pzas":2448.0,"pzas_100":144.0,"pzas_305":2214.0,"prod_pzas":2358.0,"prod_mts":689670.0,"pvp_cin_pzas":0.9632352941176471,"pvp_cin_mts":1.2386314655172415,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":800.0,"prod_po_mts":88200.0,"pvp_po":0.5568181818181818,"obj_po":0.95},{"fecha":"2026-04-19","semana":17.0,"cap_cintas":0.0,"prog_pzas":0.0,"pzas_100":0.0,"pzas_305":0.0,"prod_pzas":0.0,"prod_mts":0.0,"pvp_cin_pzas":null,"pvp_cin_mts":null,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":1400.0,"prod_po_mts":154350.0,"pvp_po":0.9744318181818182,"obj_po":0.95},{"fecha":"2026-04-20","semana":17.0,"cap_cintas":371200.0,"prog_pzas":2448.0,"pzas_100":1152.0,"pzas_305":774.0,"prod_pzas":1926.0,"prod_mts":351270.0,"pvp_cin_pzas":0.7867647058823529,"pvp_cin_mts":0.9463092672413793,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":1400.0,"prod_po_mts":154350.0,"pvp_po":0.9744318181818182,"obj_po":0.95},{"fecha":"2026-04-21","semana":17.0,"cap_cintas":556800.0,"prog_pzas":2448.0,"pzas_100":720.0,"pzas_305":324.0,"prod_pzas":1044.0,"prod_mts":170820.0,"pvp_cin_pzas":0.4264705882352941,"pvp_cin_mts":0.30678879310344825,"obj_cin":0.95,"plan_po":0.0,"rollos_18c":null,"prod_po_mts":0.0,"pvp_po":null,"obj_po":0.95},{"fecha":"2026-04-22","semana":17.0,"cap_cintas":556800.0,"prog_pzas":2448.0,"pzas_100":2304.0,"pzas_305":640.0,"prod_pzas":2944.0,"prod_mts":425600.0,"pvp_cin_pzas":1.2026143790849673,"pvp_cin_mts":0.764367816091954,"obj_cin":0.95,"plan_po":0.0,"rollos_18c":200.0,"prod_po_mts":22050.0,"pvp_po":null,"obj_po":0.95},{"fecha":"2026-04-23","semana":17.0,"cap_cintas":556800.0,"prog_pzas":2448.0,"pzas_100":1968.0,"pzas_305":774.0,"prod_pzas":2742.0,"prod_mts":432870.0,"pvp_cin_pzas":1.1200980392156863,"pvp_cin_mts":0.7774245689655173,"obj_cin":0.95,"plan_po":0.0,"rollos_18c":null,"prod_po_mts":0.0,"pvp_po":null,"obj_po":0.95},{"fecha":"2026-04-24","semana":17.0,"cap_cintas":556800.0,"prog_pzas":2448.0,"pzas_100":1440.0,"pzas_305":990.0,"prod_pzas":2430.0,"prod_mts":445950.0,"pvp_cin_pzas":0.9926470588235294,"pvp_cin_mts":0.8009159482758621,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":1000.0,"prod_po_mts":110250.0,"pvp_po":0.6960227272727273,"obj_po":0.95},{"fecha":"2026-04-25","semana":17.0,"cap_cintas":475600.0,"prog_pzas":2448.0,"pzas_100":864.0,"pzas_305":864.0,"prod_pzas":1728.0,"prod_mts":349920.0,"pvp_cin_pzas":0.7058823529411765,"pvp_cin_mts":0.735744322960471,"obj_cin":0.95,"plan_po":135300.0,"rollos_18c":1200.0,"prod_po_mts":132300.0,"pvp_po":0.9778270509977827,"obj_po":0.95},{"fecha":"2026-04-26","semana":18.0,"cap_cintas":0.0,"prog_pzas":null,"pzas_100":0.0,"pzas_305":0.0,"prod_pzas":0.0,"prod_mts":0.0,"pvp_cin_pzas":null,"pvp_cin_mts":null,"obj_cin":0.95,"plan_po":135300.0,"rollos_18c":null,"prod_po_mts":0.0,"pvp_po":0.0,"obj_po":0.95},{"fecha":"2026-04-27","semana":18.0,"cap_cintas":556800.0,"prog_pzas":2448.0,"pzas_100":384.0,"pzas_305":288.0,"prod_pzas":672.0,"prod_mts":126240.0,"pvp_cin_pzas":0.27450980392156865,"pvp_cin_mts":0.2267241379310345,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":200.0,"prod_po_mts":22050.0,"pvp_po":0.13920454545454544,"obj_po":0.95},{"fecha":"2026-04-28","semana":18.0,"cap_cintas":556800.0,"prog_pzas":2448.0,"pzas_100":1536.0,"pzas_305":1062.0,"prod_pzas":2598.0,"prod_mts":477510.0,"pvp_cin_pzas":1.0612745098039216,"pvp_cin_mts":0.8575969827586207,"obj_cin":0.95,"plan_po":105600.0,"rollos_18c":1200.0,"prod_po_mts":132300.0,"pvp_po":1.2528409090909092,"obj_po":0.95},{"fecha":"2026-04-29","semana":18.0,"cap_cintas":556800.0,"prog_pzas":2448.0,"pzas_100":1248.0,"pzas_305":1386.0,"prod_pzas":2634.0,"prod_mts":547530.0,"pvp_cin_pzas":1.0759803921568627,"pvp_cin_mts":0.9833512931034483,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":1200.0,"prod_po_mts":132300.0,"pvp_po":0.8352272727272727,"obj_po":0.95},{"fecha":"2026-04-30","semana":18.0,"cap_cintas":510480.0,"prog_pzas":2448.0,"pzas_100":1392.0,"pzas_305":1224.0,"prod_pzas":2616.0,"prod_mts":512520.0,"pvp_cin_pzas":1.0686274509803921,"pvp_cin_mts":1.0039962388340387,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":200.0,"prod_po_mts":22050.0,"pvp_po":0.13920454545454544,"obj_po":0.95},{"fecha":"2026-05-01","semana":18.0,"cap_cintas":0.0,"prog_pzas":0.0,"pzas_100":0.0,"pzas_305":0.0,"prod_pzas":0.0,"prod_mts":0.0,"pvp_cin_pzas":null,"pvp_cin_mts":null,"obj_cin":0.95,"plan_po":0.0,"rollos_18c":0.0,"prod_po_mts":0.0,"pvp_po":null,"obj_po":0.95},{"fecha":"2026-05-02","semana":18.0,"cap_cintas":312840.0,"prog_pzas":1800.0,"pzas_100":0.0,"pzas_305":612.0,"prod_pzas":612.0,"prod_mts":186660.0,"pvp_cin_pzas":0.34,"pvp_cin_mts":0.596662830840046,"obj_cin":0.95,"plan_po":82500.0,"rollos_18c":0.0,"prod_po_mts":0.0,"pvp_po":0.0,"obj_po":0.95},{"fecha":"2026-05-03","semana":19.0,"cap_cintas":0.0,"prog_pzas":0.0,"pzas_100":0.0,"pzas_305":0.0,"prod_pzas":0.0,"prod_mts":0.0,"pvp_cin_pzas":null,"pvp_cin_mts":null,"obj_cin":0.95,"plan_po":0.0,"rollos_18c":0.0,"prod_po_mts":0.0,"pvp_po":null,"obj_po":0.95},{"fecha":"2026-05-04","semana":19.0,"cap_cintas":371200.0,"prog_pzas":2448.0,"pzas_100":1296.0,"pzas_305":396.0,"prod_pzas":1692.0,"prod_mts":250380.0,"pvp_cin_pzas":0.6911764705882353,"pvp_cin_mts":0.6745150862068966,"obj_cin":0.95,"plan_po":105600.0,"rollos_18c":200.0,"prod_po_mts":22050.0,"pvp_po":0.20880681818181818,"obj_po":0.95},{"fecha":"2026-05-05","semana":19.0,"cap_cintas":510480.0,"prog_pzas":2448.0,"pzas_100":2496.0,"pzas_305":1008.0,"prod_pzas":3504.0,"prod_mts":557040.0,"pvp_cin_pzas":1.4313725490196079,"pvp_cin_mts":1.0912082745651153,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":1000.0,"prod_po_mts":110250.0,"pvp_po":0.6960227272727273,"obj_po":0.95},{"fecha":"2026-05-06","semana":19.0,"cap_cintas":510480.0,"prog_pzas":2448.0,"pzas_100":1680.0,"pzas_305":738.0,"prod_pzas":2418.0,"prod_mts":393090.0,"pvp_cin_pzas":0.9877450980392157,"pvp_cin_mts":0.7700399623883404,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":600.0,"prod_po_mts":66150.0,"pvp_po":0.41761363636363635,"obj_po":0.95},{"fecha":"2026-05-07","semana":19.0,"cap_cintas":510480.0,"prog_pzas":3600.0,"pzas_100":2448.0,"pzas_305":954.0,"prod_pzas":3402.0,"prod_mts":535770.0,"pvp_cin_pzas":0.945,"pvp_cin_mts":1.0495416078984485,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":400.0,"prod_po_mts":44100.0,"pvp_po":0.2784090909090909,"obj_po":0.95},{"fecha":"2026-05-08","semana":19.0,"cap_cintas":510480.0,"prog_pzas":3600.0,"pzas_100":1488.0,"pzas_305":1170.0,"prod_pzas":2658.0,"prod_mts":505650.0,"pvp_cin_pzas":0.7383333333333333,"pvp_cin_mts":0.9905383168782322,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":null,"prod_po_mts":152400.0,"pvp_po":0.9621212121212122,"obj_po":0.95},{"fecha":"2026-05-09","semana":19.0,"cap_cintas":475600.0,"prog_pzas":1296.0,"pzas_100":432.0,"pzas_305":1242.0,"prod_pzas":1674.0,"prod_mts":422010.0,"pvp_cin_pzas":1.2916666666666667,"pvp_cin_mts":0.8873212783851977,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":600.0,"prod_po_mts":82406.0,"pvp_po":0.520239898989899,"obj_po":0.95},{"fecha":"2026-05-10","semana":20.0,"cap_cintas":0.0,"prog_pzas":null,"pzas_100":null,"pzas_305":null,"prod_pzas":0.0,"prod_mts":0.0,"pvp_cin_pzas":null,"pvp_cin_mts":null,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":1000.0,"prod_po_mts":110250.0,"pvp_po":0.6960227272727273,"obj_po":0.95},{"fecha":"2026-05-11","semana":20.0,"cap_cintas":469260.0,"prog_pzas":2700.0,"pzas_100":864.0,"pzas_305":396.0,"prod_pzas":1260.0,"prod_mts":207180.0,"pvp_cin_pzas":0.4666666666666667,"pvp_cin_mts":0.4415036440352896,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":600.0,"prod_po_mts":66150.0,"pvp_po":0.41761363636363635,"obj_po":0.95},{"fecha":"2026-05-12","semana":20.0,"cap_cintas":625680.0,"prog_pzas":3600.0,"pzas_100":1872.0,"pzas_305":1062.0,"prod_pzas":2934.0,"prod_mts":511110.0,"pvp_cin_pzas":0.815,"pvp_cin_mts":0.8168872266973533,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":800.0,"prod_po_mts":88200.0,"pvp_po":0.5568181818181818,"obj_po":0.95},{"fecha":"2026-05-13","semana":20.0,"cap_cintas":625680.0,"prog_pzas":3600.0,"pzas_100":1776.0,"pzas_305":828.0,"prod_pzas":2604.0,"prod_mts":430140.0,"pvp_cin_pzas":0.7233333333333334,"pvp_cin_mts":0.687476026083621,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":1000.0,"prod_po_mts":110250.0,"pvp_po":0.6960227272727273,"obj_po":0.95},{"fecha":"2026-05-14","semana":20.0,"cap_cintas":568080.0,"prog_pzas":3024.0,"pzas_100":1632.0,"pzas_305":1260.0,"prod_pzas":2892.0,"prod_mts":547500.0,"pvp_cin_pzas":0.9563492063492064,"pvp_cin_mts":0.963772708069286,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":1400.0,"prod_po_mts":154350.0,"pvp_po":0.9744318181818182,"obj_po":0.95},{"fecha":"2026-05-15","semana":20.0,"cap_cintas":708120.0,"prog_pzas":3096.0,"pzas_100":528.0,"pzas_305":1764.0,"prod_pzas":2292.0,"prod_mts":590820.0,"pvp_cin_pzas":0.7403100775193798,"pvp_cin_mts":0.8343501101508219,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":1000.0,"prod_po_mts":110250.0,"pvp_po":0.6960227272727273,"obj_po":0.95},{"fecha":"2026-05-16","semana":20.0,"cap_cintas":510480.0,"prog_pzas":2448.0,"pzas_100":1200.0,"pzas_305":1404.0,"prod_pzas":2604.0,"prod_mts":548220.0,"pvp_cin_pzas":1.0637254901960784,"pvp_cin_mts":1.0739304184297132,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":1200.0,"prod_po_mts":132300.0,"pvp_po":0.8352272727272727,"obj_po":0.95},{"fecha":"2026-05-17","semana":21.0,"cap_cintas":0.0,"prog_pzas":0.0,"pzas_100":0.0,"pzas_305":0.0,"prod_pzas":0.0,"prod_mts":0.0,"pvp_cin_pzas":null,"pvp_cin_mts":null,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":1400.0,"prod_po_mts":154350.0,"pvp_po":0.9744318181818182,"obj_po":0.95},{"fecha":"2026-05-18","semana":21.0,"cap_cintas":568080.0,"prog_pzas":3024.0,"pzas_100":1536.0,"pzas_305":630.0,"prod_pzas":2166.0,"prod_mts":345750.0,"pvp_cin_pzas":0.7162698412698413,"pvp_cin_mts":0.6086290663286861,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":1400.0,"prod_po_mts":154350.0,"pvp_po":0.9744318181818182,"obj_po":0.95},{"fecha":"2026-05-19","semana":21.0,"cap_cintas":708120.0,"prog_pzas":3024.0,"pzas_100":1968.0,"pzas_305":1080.0,"prod_pzas":3048.0,"prod_mts":526200.0,"pvp_cin_pzas":1.007936507936508,"pvp_cin_mts":0.7430943907812235,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":1400.0,"prod_po_mts":154350.0,"pvp_po":0.9744318181818182,"obj_po":0.95},{"fecha":"2026-05-20","semana":21.0,"cap_cintas":510480.0,"prog_pzas":3600.0,"pzas_100":1584.0,"pzas_305":954.0,"prod_pzas":2538.0,"prod_mts":449370.0,"pvp_cin_pzas":0.705,"pvp_cin_mts":0.8802891396332864,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":1600.0,"prod_po_mts":176400.0,"pvp_po":1.1136363636363635,"obj_po":0.95},{"fecha":"2026-05-21","semana":21.0,"cap_cintas":null,"prog_pzas":null,"pzas_100":null,"pzas_305":null,"prod_pzas":0.0,"prod_mts":0.0,"pvp_cin_pzas":null,"pvp_cin_mts":null,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":null,"prod_po_mts":0.0,"pvp_po":0.0,"obj_po":0.95},{"fecha":"2026-05-22","semana":21.0,"cap_cintas":null,"prog_pzas":null,"pzas_100":null,"pzas_305":null,"prod_pzas":0.0,"prod_mts":0.0,"pvp_cin_pzas":null,"pvp_cin_mts":null,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":null,"prod_po_mts":0.0,"pvp_po":0.0,"obj_po":0.95},{"fecha":"2026-05-23","semana":21.0,"cap_cintas":null,"prog_pzas":null,"pzas_100":null,"pzas_305":null,"prod_pzas":0.0,"prod_mts":0.0,"pvp_cin_pzas":null,"pvp_cin_mts":null,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":null,"prod_po_mts":0.0,"pvp_po":0.0,"obj_po":0.95},{"fecha":"2026-05-24","semana":22.0,"cap_cintas":null,"prog_pzas":null,"pzas_100":null,"pzas_305":null,"prod_pzas":0.0,"prod_mts":0.0,"pvp_cin_pzas":null,"pvp_cin_mts":null,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":null,"prod_po_mts":0.0,"pvp_po":0.0,"obj_po":0.95},{"fecha":"2026-05-25","semana":22.0,"cap_cintas":null,"prog_pzas":null,"pzas_100":null,"pzas_305":null,"prod_pzas":0.0,"prod_mts":0.0,"pvp_cin_pzas":null,"pvp_cin_mts":null,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":null,"prod_po_mts":0.0,"pvp_po":0.0,"obj_po":0.95},{"fecha":"2026-05-26","semana":22.0,"cap_cintas":null,"prog_pzas":null,"pzas_100":null,"pzas_305":null,"prod_pzas":0.0,"prod_mts":0.0,"pvp_cin_pzas":null,"pvp_cin_mts":null,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":null,"prod_po_mts":0.0,"pvp_po":0.0,"obj_po":0.95},{"fecha":"2026-05-27","semana":22.0,"cap_cintas":null,"prog_pzas":null,"pzas_100":null,"pzas_305":null,"prod_pzas":0.0,"prod_mts":0.0,"pvp_cin_pzas":null,"pvp_cin_mts":null,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":null,"prod_po_mts":0.0,"pvp_po":0.0,"obj_po":0.95},{"fecha":"2026-05-28","semana":22.0,"cap_cintas":null,"prog_pzas":null,"pzas_100":null,"pzas_305":null,"prod_pzas":0.0,"prod_mts":0.0,"pvp_cin_pzas":null,"pvp_cin_mts":null,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":null,"prod_po_mts":0.0,"pvp_po":0.0,"obj_po":0.95},{"fecha":"2026-05-29","semana":22.0,"cap_cintas":null,"prog_pzas":null,"pzas_100":null,"pzas_305":null,"prod_pzas":0.0,"prod_mts":0.0,"pvp_cin_pzas":null,"pvp_cin_mts":null,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":null,"prod_po_mts":0.0,"pvp_po":0.0,"obj_po":0.95},{"fecha":"2026-05-30","semana":22.0,"cap_cintas":null,"prog_pzas":null,"pzas_100":null,"pzas_305":null,"prod_pzas":0.0,"prod_mts":0.0,"pvp_cin_pzas":null,"pvp_cin_mts":null,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":null,"prod_po_mts":0.0,"pvp_po":0.0,"obj_po":0.95},{"fecha":"2026-05-31","semana":23.0,"cap_cintas":null,"prog_pzas":null,"pzas_100":null,"pzas_305":null,"prod_pzas":0.0,"prod_mts":0.0,"pvp_cin_pzas":null,"pvp_cin_mts":null,"obj_cin":0.95,"plan_po":158400.0,"rollos_18c":null,"prod_po_mts":0.0,"pvp_po":0.0,"obj_po":0.95}];
+
+// ════════════════════════════════════════════════════
+// CONSTANTES
+// ════════════════════════════════════════════════════
+
+const OEE_SHEET = [{"fecha": "2026-05-08", "OEE_Blow": 0.9394, "OEE_Flexo1": 0.0, "OEE_Flexo2": 0.8576, "OEE_Slitter": 0.3565, "OEE_Poliestrech": 0.1449, "OEE_Nave17": 0.5946, "Disp_Nave17": 0.8541, "Cal_Nave17": 0.9756, "Perf_Nave17": 0.7132, "Disp_Poly": 0.9583, "Cal_Poly": 0.7897, "Perf_Poly": 0.1878}, {"fecha": "2026-05-09", "OEE_Blow": 0.9819, "OEE_Flexo1": 0.0, "OEE_Flexo2": 0.782, "OEE_Slitter": 0.3837, "OEE_Poliestrech": 0.5656, "OEE_Nave17": 0.4791, "Disp_Nave17": 0.7594, "Cal_Nave17": 0.972, "Perf_Nave17": 0.6415, "Disp_Poly": 0.708, "Cal_Poly": 0.8896, "Perf_Poly": 0.8871}, {"fecha": "2026-05-11", "OEE_Blow": 0.7224, "OEE_Flexo1": 0.0, "OEE_Flexo2": 0.6254, "OEE_Slitter": 0.5677, "OEE_Poliestrech": 0.2575, "OEE_Nave17": 0.2957, "Disp_Nave17": 0.6181, "Cal_Nave17": 0.9901, "Perf_Nave17": 0.4832, "Disp_Poly": 0.5417, "Cal_Poly": 0.906, "Perf_Poly": 0.5214}, {"fecha": "2026-05-12", "OEE_Blow": 0.8717, "OEE_Flexo1": 0.9077, "OEE_Flexo2": 0.689, "OEE_Slitter": 0.684, "OEE_Poliestrech": 0.6112, "OEE_Nave17": 0.688, "Disp_Nave17": 0.8237, "Cal_Nave17": 0.9743, "Perf_Nave17": 0.8162, "Disp_Poly": 0.7278, "Cal_Poly": 0.8828, "Perf_Poly": 0.92}, {"fecha": "2026-05-13", "OEE_Blow": 0.7338, "OEE_Flexo1": 0.0, "OEE_Flexo2": 0.677, "OEE_Slitter": 0.6203, "OEE_Poliestrech": 0.6619, "OEE_Nave17": 0.4417, "Disp_Nave17": 0.6542, "Cal_Nave17": 0.9903, "Perf_Nave17": 0.6628, "Disp_Poly": 0.6493, "Cal_Poly": 0.9661, "Perf_Poly": 1.0585}, {"fecha": "2026-05-14", "OEE_Blow": 0.9991, "OEE_Flexo1": 0.406, "OEE_Flexo2": 0.7801, "OEE_Slitter": 0.4886, "OEE_Poliestrech": 1.0052, "OEE_Nave17": 0.8058, "Disp_Nave17": 0.7971, "Cal_Nave17": 0.9907, "Perf_Nave17": 1.0097, "Disp_Poly": 1.0, "Cal_Poly": 0.9928, "Perf_Poly": 1.0125}, {"fecha": "2026-05-15", "OEE_Blow": 0.9405, "OEE_Flexo1": 0.7139, "OEE_Flexo2": 0.7224, "OEE_Slitter": 0.5473, "OEE_Poliestrech": 0.8859, "OEE_Nave17": 0.7281, "Disp_Nave17": 0.7729, "Cal_Nave17": 0.9791, "Perf_Nave17": 0.9005, "Disp_Poly": 0.9569, "Cal_Poly": 0.9064, "Perf_Poly": 1.0222}, {"fecha": "2026-05-16", "OEE_Blow": 1.1134, "OEE_Flexo1": 0.1335, "OEE_Flexo2": 0.9701, "OEE_Slitter": 0.7568, "OEE_Poliestrech": 1.0325, "OEE_Nave17": 0.9252, "Disp_Nave17": 0.7694, "Cal_Nave17": 0.9858, "Perf_Nave17": 1.2032, "Disp_Poly": 0.9375, "Cal_Poly": 0.9964, "Perf_Poly": 1.1047}, {"fecha": "2026-05-18", "OEE_Blow": 1.0861, "OEE_Flexo1": 0.0, "OEE_Flexo2": 0.4853, "OEE_Slitter": 0.7214, "OEE_Poliestrech": 0.7855, "OEE_Nave17": 0.5489, "Disp_Nave17": 0.7703, "Cal_Nave17": 0.9915, "Perf_Nave17": 0.7197, "Disp_Poly": 0.875, "Cal_Poly": 0.9861, "Perf_Poly": 0.8792}, {"fecha": "2026-05-19", "OEE_Blow": 0.9504, "OEE_Flexo1": 0.7836, "OEE_Flexo2": 0.6805, "OEE_Slitter": 0.6704, "OEE_Poliestrech": 0.9385, "OEE_Nave17": 0.7683, "Disp_Nave17": 0.784, "Cal_Nave17": 0.9891, "Perf_Nave17": 0.9905, "Disp_Poly": 0.9194, "Cal_Poly": 0.9747, "Perf_Poly": 1.0444}, {"fecha": "2026-05-20", "OEE_Blow": 1.074, "OEE_Flexo1": 0.0, "OEE_Flexo2": 0.8643, "OEE_Slitter": 0.5393, "OEE_Poliestrech": 1.0276, "OEE_Nave17": 0.8564, "Disp_Nave17": 0.8174, "Cal_Nave17": 0.9925, "Perf_Nave17": 1.0469, "Disp_Poly": 0.9792, "Cal_Poly": 0.9916, "Perf_Poly": 1.058}, {"fecha": "2026-05-21", "OEE_Blow": 0.8791, "OEE_Flexo1": 0.0, "OEE_Flexo2": 0.8254, "OEE_Slitter": 0.4867, "OEE_Poliestrech": 0.883, "OEE_Nave17": 0.5769, "Disp_Nave17": 0.7145, "Cal_Nave17": 0.9913, "Perf_Nave17": 0.8113, "Disp_Poly": 0.8542, "Cal_Poly": 0.9897, "Perf_Poly": 1.041}, {"fecha": "2026-05-22", "OEE_Blow": 0.6546, "OEE_Flexo1": 0.0, "OEE_Flexo2": 0.6644, "OEE_Slitter": 0.6609, "OEE_Poliestrech": 0.6913, "OEE_Nave17": 0.423, "Disp_Nave17": 0.6594, "Cal_Nave17": 0.9938, "Perf_Nave17": 0.6455, "Disp_Poly": 0.7, "Cal_Poly": 0.9876, "Perf_Poly": 1.0}];
+const OEE_TOTALS = {"OEE_Blow": 0.9348, "OEE_Flexo1": 0.6015, "OEE_Flexo2": 0.7522, "OEE_Slitter": 0.573, "OEE_Poliestrech": 0.7618, "OEE_Nave17": 0.6503, "Disp_Nave17": 0.7595, "Cal_Nave17": 0.9854, "Perf_Nave17": 0.8449, "Disp_Poly": 0.8426, "Cal_Poly": 0.9448, "Perf_Poly": 0.9301};
+const CDG_CINTAS_GRP = [{"f": "05/07", "p": 3402, "pl": 3600}, {"f": "05/08", "p": 2658, "pl": 3600}, {"f": "05/09", "p": 1674, "pl": 1296}, {"f": "05/11", "p": 1260, "pl": 2700}, {"f": "05/12", "p": 2934, "pl": 3600}, {"f": "05/13", "p": 2604, "pl": 3600}, {"f": "05/14", "p": 2892, "pl": 3024}, {"f": "05/15", "p": 2292, "pl": 3096}, {"f": "05/16", "p": 2604, "pl": 2448}, {"f": "05/18", "p": 2166, "pl": 3024}, {"f": "05/19", "p": 3048, "pl": 3024}, {"f": "05/20", "p": 2538, "pl": 3600}, {"f": "05/21", "p": 2088, "pl": 4104}, {"f": "05/22", "p": 3342, "pl": 3600}, {"f": "05/23", "p": 2478, "pl": 3600}, {"f": "05/25", "p": 2676, "pl": 2933}, {"f": "05/26", "p": 3432, "pl": 3096}, {"f": "05/27", "p": 3234, "pl": 4176}, {"f": "05/28", "p": 3438, "pl": 3096}];
+const CDG_POLY_GRP = [{"f": "05/08", "p": 152400, "pl": 158400}, {"f": "05/09", "p": 82406, "pl": 158400}, {"f": "05/10", "p": 110250, "pl": 158400}, {"f": "05/11", "p": 66150, "pl": 158400}, {"f": "05/12", "p": 88200, "pl": 158400}, {"f": "05/13", "p": 110250, "pl": 158400}, {"f": "05/14", "p": 154350, "pl": 158400}, {"f": "05/15", "p": 110250, "pl": 158400}, {"f": "05/16", "p": 132300, "pl": 158400}, {"f": "05/17", "p": 154350, "pl": 158400}, {"f": "05/18", "p": 154350, "pl": 158400}, {"f": "05/19", "p": 154350, "pl": 158400}, {"f": "05/20", "p": 176400, "pl": 158400}, {"f": "05/21", "p": 132300, "pl": 158400}, {"f": "05/22", "p": 154350, "pl": 158400}, {"f": "05/23", "p": 110250, "pl": 158400}, {"f": "05/24", "p": 154350, "pl": 158400}, {"f": "05/25", "p": 88200, "pl": 52800}, {"f": "05/26", "p": 44100, "pl": 158400}, {"f": "05/27", "p": 88200, "pl": 66000}];
+
+const MLBL  = ['Blow','Flexo 1','Flexo 2','Slitter','Poliestrech'];
+const MKEYS = ['blow','f1','f2','sl','po'];
+const MCLR  = ['#6366f1','#a855f7','#10b981','#f59e0b','#ef4444'];
+const MGRAD = [['#6366f1','#3b82f6'],['#a855f7','#6366f1'],['#10b981','#06b6d4'],['#f59e0b','#f97316'],['#ef4444','#ec4899']];
+const SHIFTS = ['A01','B19','C03/4D05'];
+const SCLR   = ['#6366f1','#10b981','#f59e0b'];
+const SUPMAP = {A01:'Diana Epifanio P',B19:'Alejandra German C','C03/4D05':'Ricardo Dominguez Barrera'};
+const PGTITLES = {
+  resumen:'Resumen General', maquinas:'Por Máquina', tendencias:'Tendencias',
+  cdg:'Ingresos CDG', oeevsent:'OEE vs Entregas', paros:'Detalle de Paros',
+  merma:'Merma y Desperdicio', alertas:'Alertas Inteligentes', oeegrp:'OEE Agrupado (Hoja OEE)'
+};
+// Map: page → {shifts, dates, others}
+const PG_FMAP = {
+  resumen:   {s:'rs', d:'rd'},
+  oeegrp:    {},
+  maquinas:  {s:'ms', d:'md'},
+  tendencias:{s:'ts', d:'td2'},
+  cdg:       {d:'cf', w:'cw'},
+  oeevsent:  {d:'of'},
+  paros:     {m:'pm', s:'ps', d:'pf'},
+  merma:     {s:'ws', d:'wd'},
+  alertas:   {s:'als'}
+};
+
+// ════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════
+let CAP = CAP_RAW.map(r=>({...r}));
+let CDG = CDG_RAW.map(r=>({...r}));
+let CI  = {};  // chart instances
+
+Chart.defaults.font.family = "'Plus Jakarta Sans',system-ui,sans-serif";
+
+// ════════════════════════════════════════════════════
+// UTILS
+// ════════════════════════════════════════════════════
+const toN = v => { const x=parseFloat(v); return isNaN(x)?null:x; };
+const pct = (v,d=1) => v==null?'—':(Math.min(v,1.5)*100).toFixed(d)+'%';
+const num = (v,d=0) => v==null?'—':Number(v).toLocaleString('es-MX',{maximumFractionDigits:d});
+const avg = arr => {
+  const v=arr.map(toN).filter(x=>x!=null&&x>0&&x<2);
+  return v.length?v.reduce((a,b)=>a+b)/v.length:null;
+};
+const sumF = (arr,k) => arr.reduce((s,r)=>s+(toN(r[k])||0),0);
+const bClr = v => !v?'fg-lo':v>=0.85?'fg-ok':v>=0.65?'fg-md':'fg-lo';
+const sClr = v => !v?'var(--txt3)':v>=0.85?'var(--green)':v>=0.65?'var(--orange)':'var(--red)';
+const badge = v => v==null?'<span class="bwn">Sin datos</span>':
+  v>=0.85?'<span class="bok">✓ Óptimo</span>':
+  v>=0.65?'<span class="bwn">⚠ Aceptable</span>':
+  '<span class="bbd">✗ Crítico</span>';
+const pvpBadge = v => v==null?'<span class="bwn">—</span>':
+  v>=0.95?'<span class="bok">✓ Cumple</span>':
+  v>=0.80?'<span class="bwn">⚠ Bajo</span>':
+  '<span class="bbd">✗ Crítico</span>';
+const semHtml = v => `<span class="sem ${!v?'sem-y':v>=0.85?'sem-g':v>=0.65?'sem-y':'sem-r'}">${!v?'⚪':v>=0.85?'🟢 Óptimo':v>=0.65?'🟡 Aceptable':'🔴 Crítico'}</span>`;
+const dc = id => { if(CI[id]){CI[id].destroy();delete CI[id];} };
+
+// ════════════════════════════════════════════════════
+// UNIVERSAL FILTER ENGINE
+// ════════════════════════════════════════════════════
+// F_STATE[ns] = Set of selected values, or null = all
+const F = {};
+
+function ck(ns, val, cb){
+  const allId = `fck-${ns}-ALL`;
+  if(val === 'ALL'){
+    if(cb.checked){
+      document.querySelectorAll(`[id^="fck-${ns}-"]:not(#${allId})`).forEach(e=>e.checked=false);
+      F[ns] = null;
+    }
+  } else {
+    const allEl = document.getElementById(allId);
+    if(allEl) allEl.checked = false;
+    const checked = Array.from(document.querySelectorAll(`[id^="fck-${ns}-"]:not(#${allId})`))
+      .filter(e=>e.checked).map(e=>e.value);
+    if(!checked.length){ if(allEl) allEl.checked=true; F[ns]=null; }
+    else F[ns] = new Set(checked);
+  }
+  updFLbl(ns);
+  const pg = document.querySelector('.bnav-btn.on')?.dataset.pg || 'resumen';
+  render(pg);
+}
+
+function gF(ns){ return F[ns] || null; }
+
+function updFLbl(ns){
+  const btn = document.getElementById(`fbtn-${ns}`);
+  const lbl = document.getElementById(`flbl-${ns}`);
+  if(!btn||!lbl) return;
+  const f = F[ns];
+  const isAll = !f;
+  if(isAll){ lbl.textContent = ns.endsWith('s')||ns==='pm'?'Todas':'Todas'; btn.classList.remove('active'); }
+  else {
+    const v = [...f];
+    lbl.textContent = v.length<=2 ? v.join(', ') : v.length+' sel.';
+    btn.classList.add('active');
+  }
+}
+
+function rst(...nsList){
+  nsList.forEach(ns=>{
+    F[ns] = null;
+    const allId = `fck-${ns}-ALL`;
+    document.querySelectorAll(`[id^="fck-${ns}-"]`).forEach(e=>{ e.checked = e.id===allId; });
+    updFLbl(ns);
+  });
+  const pg = document.querySelector('.bnav-btn.on')?.dataset.pg || 'resumen';
+  render(pg);
+}
+
+// Toggle dropdown open/close
+function td(key){
+  const menu = document.getElementById('fmenu-'+key);
+  const btn  = document.getElementById('fbtn-'+key);
+  const open = menu.classList.contains('open');
+  document.querySelectorAll('.fdrop-menu').forEach(m=>m.classList.remove('open'));
+  document.querySelectorAll('.fdrop-btn').forEach(b=>b.classList.remove('open'));
+  if(!open){ menu.classList.add('open'); btn.classList.add('open'); }
+}
+document.addEventListener('click', e=>{
+  if(!e.target.closest('.fdrop')){
+    document.querySelectorAll('.fdrop-menu').forEach(m=>m.classList.remove('open'));
+    document.querySelectorAll('.fdrop-btn').forEach(b=>b.classList.remove('open'));
+  }
+});
+
+// Get filtered capturas data for a given page
+function getCAP(pg){
+  const fm = PG_FMAP[pg] || {};
+  const sf = fm.s ? gF(fm.s) : null;
+  const df = fm.d ? gF(fm.d) : null;
+  const mf = fm.m ? gF(fm.m) : null;
+  return CAP.filter(r=>{
+    if(sf && !sf.has(r.Turno)) return false;
+    if(df && !df.has(r.Fecha)) return false;
+    if(mf){
+      // Machine filter for paros: include row if any selected machine has paro data
+      // (rows represent shifts, not individual machines, so we include all rows)
+    }
+    return true;
+  });
+}
+
+function getCDG(){
+  const df = gF('cf');
+  const wf = gF('cw');
+  return CDG.filter(r=>{
+    if(df && !df.has(r.fecha)) return false;
+    if(wf && !wf.has(String(Math.round(r.semana||0)))) return false;
+    return true;
+  });
+}
+
+// Populate all dropdown items from data
+function populateFilters(){
+  const capDates = [...new Set(CAP.map(r=>r.Fecha).filter(Boolean))].sort().reverse();
+  const cdgDates = [...new Set(CDG.map(r=>r.fecha).filter(Boolean))].sort().reverse();
+  const weeks    = [...new Set(CDG.map(r=>r.semana).filter(Boolean).map(v=>Math.round(v)))].sort((a,b)=>b-a);
+
+  const shiftItems = ns => SHIFTS.map(s=>
+    `<div class="fdrop-item"><input type="checkbox" id="fck-${ns}-${s.replace('/','')}" value="${s}" onchange="ck('${ns}','${s}',this)"><label for="fck-${ns}-${s.replace('/','')}">${s}</label></div>`
+  ).join('');
+  const dateItems = (ns, dates) => dates.map(d=>
+    `<div class="fdrop-item"><input type="checkbox" id="fck-${ns}-${d}" value="${d}" onchange="ck('${ns}','${d}',this)"><label for="fck-${ns}-${d}">${d}</label></div>`
+  ).join('');
+  const weekItems = ns => weeks.map(w=>
+    `<div class="fdrop-item"><input type="checkbox" id="fck-${ns}-${w}" value="${w}" onchange="ck('${ns}','${w}',this)"><label for="fck-${ns}-${w}">Semana ${w}</label></div>`
+  ).join('');
+  const machItems = ns => MLBL.map(m=>
+    `<div class="fdrop-item"><input type="checkbox" id="fck-${ns}-${m.replace(/ /g,'_')}" value="${m}" onchange="ck('${ns}','${m}',this)"><label for="fck-${ns}-${m.replace(/ /g,'_')}">${m}</label></div>`
+  ).join('');
+
+  const fill = (id, html) => { const el=document.getElementById(id); if(el) el.innerHTML=html; };
+  fill('rs-s', shiftItems('rs')); fill('rd-d', dateItems('rd',capDates));
+  fill('ms-s', shiftItems('ms')); fill('md-d', dateItems('md',capDates));
+  fill('ts-s', shiftItems('ts')); fill('td2-d', dateItems('td2',capDates));
+  fill('ws-s', shiftItems('ws')); fill('wd-d', dateItems('wd',capDates));
+  fill('als-s', shiftItems('als'));
+  fill('ps-s', shiftItems('ps')); fill('pf-d', dateItems('pf',capDates));
+  fill('pm-m', machItems('pm'));
+  // OEE vs Entregas — usa fechas y semanas de CDG (no de capturas)
+  const oefDates = [...new Set(CDG.map(r=>r.fecha).filter(Boolean))].sort();
+  const oewWeeks = [...new Set(CDG.map(r=>r.semana).filter(Boolean).map(v=>Math.round(v)))].sort((a,b)=>b-a);
+  fill('oef-items', oefDates.map(d=>`<div class="fdrop-item"><input type="checkbox" id="fck-oef-${d}" value="${d}" onchange="ckOE('date','${d}',this)"><label for="fck-oef-${d}">${d}</label></div>`).join(''));
+  fill('oew-items', oewWeeks.map(w=>`<div class="fdrop-item"><input type="checkbox" id="fck-oew-${w}" value="${w}" onchange="ckOE('week','${w}',this)"><label for="fck-oew-${w}">Semana ${w}</label></div>`).join(''));
+  fill('cf-d', dateItems('cf',cdgDates));
+  fill('cw-w', weekItems('cw'));
+}
+
+// ════════════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════════════
+function go(pg, btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nav-btn,.bnav-btn').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('[id^="fs-"]').forEach(f=>f.style.display='none');
+  document.getElementById('pg-'+pg).classList.add('on');
+  document.querySelectorAll('[data-pg="'+pg+'"]').forEach(b=>b.classList.add('on'));
+  document.getElementById('pgTitle').textContent = PGTITLES[pg] || pg;
+  const fs = document.getElementById('fs-'+pg);
+  if(fs) fs.style.display = fs && fs.children.length ? 'flex' : 'none';
+  render(pg);
+}
+
+// ════════════════════════════════════════════════════
+// KPI COMPUTE
+// ════════════════════════════════════════════════════
+function compKPIs(data){
+  const ok = v => v!=null && !isNaN(v) && v>0 && v<2;
+  const av = k => { const v=data.map(r=>toN(r[k])).filter(ok); return v.length?v.reduce((a,b)=>a+b)/v.length:null; };
+  return { oee:av('n17_oee'), dis:av('n17_disp'), cal:av('n17_cal'), prf:av('n17_perf'), n:data.length };
+}
+function machAvg(data, mk){
+  return {
+    oee: avg(data.map(r=>r[mk+'_oee'])),
+    dis: avg(data.map(r=>r[mk+'_disp'])),
+    cal: avg(data.map(r=>r[mk+'_cal'])),
+    prf: avg(data.map(r=>r[mk+'_perf'])),
+    tf:  data.reduce((s,r)=>s+(toN(r[mk+'_tf'])||0),0)
+  };
+}
+
+// ════════════════════════════════════════════════════
+// MODAL
+// ════════════════════════════════════════════════════
+function openModal(type){
+  const data = getCAP('resumen');
+  const k = compKPIs(data);
+  const mStat = (l,v,c) => `<div class="m-stat"><div class="m-stat-l">${l}</div><div class="m-stat-v" style="color:${c||'var(--txt)'}">${v}</div></div>`;
+  const mRec  = (txt,lvl) => `<div class="m-rec r-${lvl}"><span>${lvl==='hi'?'🔴':lvl==='md'?'🟡':'🟢'}</span><div>${txt}</div></div>`;
+
+  let title = '', body = '';
+
+  if(type==='oee'){
+    title = '📊 Análisis OEE — Nave 17';
+    const machOEEs = MKEYS.map((mk,i)=>({lbl:MLBL[i], v:avg(data.map(r=>r[mk+'_oee']))})).filter(x=>x.v!=null).sort((a,b)=>a.v-b.v);
+    const worst = machOEEs[0];
+    const shiftOEEs = SHIFTS.map(s=>({s, v:avg(data.filter(r=>r.Turno===s).map(r=>r.n17_oee))})).filter(x=>x.v!=null).sort((a,b)=>a.v-b.v);
+    const wsh = shiftOEEs[0];
+    const comp = [['Disponibilidad',k.dis],['Calidad',k.cal],['Performance',k.prf]].sort((a,b)=>(a[1]||1)-(b[1]||1))[0];
+    body = `
+      ${semHtml(k.oee)}
+      <div><div class="m-sec-t">Fórmula</div>
+        <div class="m-formula"><strong>OEE</strong> = Disp × Cal × Perf = <strong>${pct(k.dis)}</strong> × <strong>${pct(k.cal)}</strong> × <strong>${pct(k.prf)}</strong> = <strong>${pct(k.oee)}</strong> — ${data.length} registros</div></div>
+      <div class="m-grid4">${mStat('OEE',pct(k.oee),sClr(k.oee))}${mStat('Disponib.',pct(k.dis),sClr(k.dis))}${mStat('Calidad',pct(k.cal),sClr(k.cal))}${mStat('Perf.',pct(k.prf),sClr(k.prf))}</div>
+      <div><div class="m-sec-t">Impacto por Máquina</div>
+        <div class="m-grid2">${machOEEs.map(m=>mStat(m.lbl,pct(m.v),sClr(m.v))).join('')}</div>
+        ${worst?`<div class="m-txt" style="margin-top:7px">⚠ Máquina más crítica: <strong>${worst.lbl}</strong> (${pct(worst.v)}) — componente de mayor impacto: <strong>${comp?comp[0]:'—'}</strong></div>`:''}
+      </div>
+      ${wsh?`<div><div class="m-sec-t">Por Turno</div>
+        <div class="m-grid2">${shiftOEEs.map(x=>mStat('Turno '+x.s,pct(x.v),sClr(x.v))).join('')}</div>
+        <div class="m-txt" style="margin-top:5px">Turno con menor OEE: <strong>${wsh.s}</strong> (${pct(wsh.v)})</div></div>`:''}
+      <div><div class="m-sec-t">Recomendaciones</div><div class="m-recs">
+        ${k.oee==null?mRec('Sin datos suficientes en el periodo seleccionado','md'):k.oee>=0.85?mRec('OEE clase mundial — documentar mejores prácticas del periodo','lo'):k.oee>=0.65?mRec('Revisar componente '+comp[0]+' para mejorar OEE','md'):mRec('Acción inmediata: OEE crítico — revisar paros, calidad y velocidad','hi')}
+        ${k.dis!=null&&k.dis<0.80?mRec('Disponibilidad baja — análisis de paros y mantenimiento preventivo','hi'):''}
+        ${k.prf!=null&&k.prf<0.80?mRec('Performance reducida — revisar tiempos de ciclo y micro-paros','md'):''}
+        ${k.cal!=null&&k.cal<0.95?mRec('Calidad con oportunidad — reducir merma y rechazos','md'):''}
+      </div></div>`;
+  } else if(type==='dis'){
+    title = '🕐 Análisis Disponibilidad';
+    const machTF = MKEYS.map((mk,i)=>({lbl:MLBL[i], tf:data.reduce((s,r)=>s+(toN(r[mk+'_tf'])||0),0), dis:avg(data.map(r=>r[mk+'_disp']))})).sort((a,b)=>b.tf-a.tf);
+    const totTF = machTF.reduce((s,m)=>s+m.tf,0);
+    const worst = machTF[0];
+    body = `
+      ${semHtml(k.dis)}
+      <div><div class="m-sec-t">Fórmula</div>
+        <div class="m-formula"><strong>Disponibilidad</strong> = (T.Total − T.Paro Prog − T.Paro Fallas) / (T.Total − T.Paro Prog) = <strong>${pct(k.dis)}</strong></div></div>
+      <div><div class="m-sec-t">Minutos de Paro por Fallas</div>
+        ${machTF.map(m=>`<div style="display:flex;align-items:center;gap:9px;margin-bottom:6px">
+          <div style="width:80px;font-size:.8rem;font-weight:700">${m.lbl}</div>
+          <div style="flex:1;height:7px;background:var(--bdr);border-radius:4px;overflow:hidden">
+            <div style="height:100%;width:${totTF?Math.min(m.tf/totTF*100,100):0}%;background:${m.tf===worst.tf?'var(--red)':'var(--orange)'};border-radius:4px"></div></div>
+          <div style="font-size:.8rem;font-weight:700;color:${m.tf>100?'var(--red)':'var(--txt)'};width:55px;text-align:right">${Math.round(m.tf)} min</div></div>`).join('')}
+      </div>
+      <div><div class="m-sec-t">Recomendaciones</div><div class="m-recs">
+        ${worst&&worst.tf>100?mRec(`Prioridad Alta: ${worst.lbl} acumula ${Math.round(worst.tf)} min de paros — revisar mantenimiento preventivo`,'hi'):''}
+        ${k.dis>=0.90?mRec('Disponibilidad excelente — mantener plan de mantenimiento vigente','lo'):k.dis>=0.75?mRec('Revisar programa de mantenimiento preventivo en máquinas afectadas','md'):mRec('Disponibilidad crítica — análisis de causa raíz urgente en máquinas con mayor tiempo de paro','hi')}
+      </div></div>`;
+  } else if(type==='cal'){
+    title = '✅ Análisis Calidad';
+    const tCon=sumF(data,'merma_con'), tSin=sumF(data,'merma_sin'), tProc=sumF(data,'merma_proc'), tRollos=sumF(data,'po_rollos');
+    body = `
+      ${semHtml(k.cal)}
+      <div><div class="m-sec-t">Fórmula</div>
+        <div class="m-formula"><strong>Calidad</strong> = Piezas OK / (Piezas OK + Piezas No OK) = <strong>${pct(k.cal)}</strong></div></div>
+      <div class="m-grid2">${mStat('Merma c/tinta',tCon.toFixed(1)+' kg','var(--red)')}${mStat('Merma s/tinta',tSin.toFixed(1)+' kg','var(--orange)')}${mStat('Merma proceso',Math.round(tProc)+' uds','var(--purple)')}${mStat('Rollos OK',Math.round(tRollos),'var(--green)')}</div>
+      <div><div class="m-sec-t">Recomendaciones</div><div class="m-recs">
+        ${k.cal>=0.98?mRec('Calidad sobresaliente — mínima merma. Mantener condiciones actuales','lo'):k.cal>=0.90?mRec('Ajustar parámetros de proceso para reducir merma y rechazos','md'):mRec('Calidad deficiente — revisar materias primas, configuración de máquinas y procedimientos','hi')}
+        ${tCon>50?mRec(`Merma con tinta elevada (${tCon.toFixed(1)} kg) — revisar proceso de impresión Flexo`,'md'):''}
+      </div></div>`;
+  } else if(type==='prf'){
+    title = '⚡ Análisis Performance';
+    const machPrf = MKEYS.map((mk,i)=>({lbl:MLBL[i], v:avg(data.map(r=>r[mk+'_perf'])), tc:avg(data.map(r=>r[mk+'_tc']))}));
+    body = `
+      ${semHtml(k.prf)}
+      <div><div class="m-sec-t">Fórmula</div>
+        <div class="m-formula"><strong>Performance</strong> = (Tiempo Ciclo × Piezas Fabricadas) / Tiempo Operativo Neto = <strong>${pct(k.prf)}</strong></div></div>
+      <div class="m-grid2">${machPrf.filter(m=>m.v!=null).map(m=>mStat(m.lbl,pct(m.v),sClr(m.v))).join('')}</div>
+      <div><div class="m-sec-t">Recomendaciones</div><div class="m-recs">
+        ${k.prf>=0.95?mRec('Performance óptima — velocidad cerca del estándar','lo'):k.prf>=0.75?mRec('Analizar micro-paros y reducción de velocidad por máquina','md'):mRec('Performance baja — verificar tiempos de ciclo reales vs estándar en cada máquina','hi')}
+      </div></div>`;
+  } else if(type==='cin_pzas'||type==='cin_mts'||type==='po_pvp'){
+    const wd = getCDG();
+    const isCin = type!=='po_pvp';
+    title = isCin ? (type==='cin_pzas'?'📏 Análisis Cintas vs Plan (pzas)':'📐 Análisis Cintas vs Plan (mts)') : '🔄 Análisis Poliestrech vs Plan';
+    const field = type==='cin_pzas'?'pvp_cin_pzas':type==='cin_mts'?'pvp_cin_mts':'pvp_po';
+    const avgV = avg(wd.map(r=>r[field]));
+    const below = wd.filter(r=>(r[field]||0)<0.95);
+    body = `
+      ${semHtml(avgV)}
+      <div><div class="m-sec-t">Indicador</div>
+        <div class="m-formula">Producción vs Plan = Real / Programado = <strong>${pct(avgV)}</strong> promedio — ${wd.length} días</div></div>
+      <div class="m-grid2">
+        ${mStat('Promedio P/P',pct(avgV),sClr(avgV))}
+        ${mStat('Días ≥ 95%',wd.filter(r=>(r[field]||0)>=0.95).length,'var(--green)')}
+        ${mStat('Días < 95%',below.length,'var(--red)')}
+        ${mStat(isCin?'Total pzas':'Total mts',num(isCin?sumF(wd,'prod_pzas'):sumF(wd,'prod_po_mts')),'var(--blue)')}
+      </div>
+      ${below.length?`<div><div class="m-sec-t">Fechas con mayor desviación</div>
+        <div class="m-txt">${below.sort((a,b)=>(a[field]||0)-(b[field]||0)).slice(0,5).map(r=>`<strong>${r.fecha}</strong>: ${pct(r[field])}`).join(' · ')}</div></div>`:''}
+      <div><div class="m-sec-t">Recomendaciones</div><div class="m-recs">
+        ${avgV>=0.95?mRec('Cumplimiento excelente — mantener ritmo de producción','lo'):avgV>=0.80?mRec('Revisar capacidad y programación para alcanzar el objetivo del 95%','md'):mRec('Cumplimiento crítico — revisar plan de producción, capacidad y paros no planificados','hi')}
+      </div></div>`;
+  } else if(type==='cdg_prod'){
+    const wd = getCDG();
+    title = '📦 Producción Acumulada Cintas';
+    body = `<div class="m-grid2">
+      ${mStat('Cintas 100mts',num(sumF(wd,'pzas_100'))+' pzas','var(--teal)')}
+      ${mStat('Cintas 305mts',num(sumF(wd,'pzas_305'))+' pzas','var(--blue)')}
+      ${mStat('Total cintas',num(sumF(wd,'prod_pzas'))+' pzas','var(--green)')}
+      ${mStat('Metros totales',num(sumF(wd,'prod_mts'))+' mts','var(--orange)')}
+    </div>`;
+  } else if(type==='paros_total'||type==='paros_mach'||type==='paros_turno'){
+    const pData = getCAP('paros');
+    title = type==='paros_total'?'⏱️ Análisis de Paros':type==='paros_mach'?'🏭 Máquina Crítica':'👥 Turno Crítico';
+    const machTF = MKEYS.map((mk,i)=>({lbl:MLBL[i],key:mk,tf:pData.reduce((s,r)=>s+(toN(r[mk+'_tf'])||0),0)})).sort((a,b)=>b.tf-a.tf);
+    const totTF = machTF.reduce((s,m)=>s+m.tf,0);
+    const shiftTF = SHIFTS.map(s=>({s,tf:MKEYS.reduce((sum,mk)=>sum+pData.filter(r=>r.Turno===s).reduce((x,r)=>x+(toN(r[mk+'_tf'])||0),0),0)})).sort((a,b)=>b.tf-a.tf);
+    body = `
+      <div class="m-grid2">${mStat('Total Fallas',Math.round(totTF)+' min','var(--red)')}${mStat('Máquina +crítica',machTF[0]?.lbl||'—','var(--orange)')}</div>
+      <div><div class="m-sec-t">Pareto por Máquina</div>
+        ${machTF.map(m=>`<div style="display:flex;align-items:center;gap:9px;margin-bottom:6px">
+          <div style="width:80px;font-size:.8rem;font-weight:700">${m.lbl}</div>
+          <div style="flex:1;height:7px;background:var(--bdr);border-radius:4px;overflow:hidden">
+            <div style="height:100%;width:${totTF?Math.min(m.tf/totTF*100,100):0}%;background:${m.tf===machTF[0].tf?'var(--red)':m.tf===machTF[1]?.tf?'var(--orange)':'var(--blue)'};border-radius:4px"></div></div>
+          <div style="font-size:.8rem;font-weight:700;width:55px;text-align:right">${Math.round(m.tf)} min</div></div>`).join('')}
+      </div>
+      <div><div class="m-sec-t">Por Turno</div>
+        <div class="m-grid2">${shiftTF.map(x=>mStat('Turno '+x.s,Math.round(x.tf)+' min',x.tf>200?'var(--red)':x.tf>100?'var(--orange)':'var(--green)')).join('')}</div></div>
+      <div><div class="m-sec-t">Recomendaciones</div><div class="m-recs">
+        ${machTF[0]&&machTF[0].tf>100?mRec(`Prioridad Alta: ${machTF[0].lbl} — ${Math.round(machTF[0].tf)} min de paros. Implementar mantenimiento preventivo urgente`,'hi'):''}
+        ${mRec('Analizar causa raíz de paros repetitivos. Revisar historial de fallas por máquina','md')}
+        ${mRec('Programar mantenimientos preventivos en ventanas de baja producción','lo')}
+      </div></div>`;
+  }
+
+  if(!title) return;
+  document.getElementById('modal-htitle').textContent = title;
+  document.getElementById('modal-body').innerHTML = body;
+  document.getElementById('modalBg').classList.add('on');
+}
+function closeModal(){ document.getElementById('modalBg').classList.remove('on'); }
+
+// ════════════════════════════════════════════════════
+// CHART PLUGINS
+// ════════════════════════════════════════════════════
+const lblIn = {id:'li', afterDatasetsDraw(chart){
+  const{ctx}=chart; const nDs=chart.data.datasets.length;
+  chart.data.datasets.forEach((_,di)=>{
+    chart.getDatasetMeta(di).data.forEach((bar,bi)=>{
+      const v=chart.data.datasets[di].data[bi]; if(v==null||v===0) return;
+      const h=bar.base-bar.y; if(h<18) return;
+      ctx.save(); ctx.font=`700 ${nDs>2?7.5:9}px Plus Jakarta Sans,sans-serif`;
+      ctx.fillStyle='rgba(255,255,255,.95)'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText((typeof v==='number'?v.toFixed(1):'')+'%', bar.x, bar.y+h/2); ctx.restore();
+    });
+  });
+}};
+const lblAb = {id:'la', afterDatasetsDraw(chart){
+  if(chart.data.datasets.length!==1) return;
+  const{ctx}=chart;
+  chart.getDatasetMeta(0).data.forEach((bar,bi)=>{
+    const v=chart.data.datasets[0].data[bi]; if(v==null||v===0) return;
+    ctx.save(); ctx.font='700 9.5px Plus Jakarta Sans,sans-serif';
+    ctx.fillStyle='#1a1a2e'; ctx.textAlign='center'; ctx.textBaseline='bottom';
+    ctx.fillText(v.toFixed(1)+'%', bar.x, bar.y-3); ctx.restore();
+  });
+}};
+const goalLine = (y,c,lbl) => ({id:'goal'+lbl, afterDraw(chart){
+  const{ctx,scales:{y:yA},chartArea:{left,right}}=chart;
+  const yp=yA.getPixelForValue(y);
+  ctx.save(); ctx.beginPath(); ctx.setLineDash([6,3]);
+  ctx.strokeStyle=c; ctx.lineWidth=1.5;
+  ctx.moveTo(left,yp); ctx.lineTo(right,yp); ctx.stroke();
+  ctx.fillStyle=c; ctx.font='700 9px Plus Jakarta Sans'; ctx.textBaseline='bottom';
+  ctx.fillText(lbl, right-70, yp-3); ctx.restore();
+}});
+
+const bOpts = (maxY=120, unit='%') => ({
+  responsive:true, maintainAspectRatio:false,
+  plugins:{legend:{position:'top',labels:{font:{size:10,weight:'600'},boxWidth:11,padding:11,color:'#6b7280'}},
+           tooltip:{backgroundColor:'#1a1a2e',cornerRadius:10,padding:10,callbacks:{label:c=>`${c.dataset.label}: ${c.raw}${unit}`}}},
+  scales:{y:{beginAtZero:true,max:maxY,grid:{color:'rgba(0,0,0,.04)'},ticks:{callback:v=>v+unit,font:{size:10},color:'#9ca3af'}},
+          x:{grid:{display:false},ticks:{font:{size:10},color:'#9ca3af'}}}
+});
+const lOpts = (maxY=130) => ({
+  responsive:true, maintainAspectRatio:false,
+  plugins:{legend:{position:'top',labels:{font:{size:10,weight:'600'},boxWidth:11,padding:11,color:'#6b7280'}},
+           tooltip:{backgroundColor:'#1a1a2e',cornerRadius:10,padding:10,callbacks:{label:c=>`${c.dataset.label}: ${c.raw}%`}}},
+  scales:{y:{beginAtZero:true,max:maxY,grid:{color:'rgba(0,0,0,.04)'},ticks:{callback:v=>v+'%',font:{size:10},color:'#9ca3af'}},
+          x:{grid:{display:false},ticks:{font:{size:10},color:'#9ca3af'}}}
+});
+
+// ════════════════════════════════════════════════════
+// RENDER ROUTER
+// ════════════════════════════════════════════════════
+function render(pg){
+  document.getElementById('recBadge').textContent = CAP.length+' registros';
+  if(pg==='resumen')    renderResumen();
+  else if(pg==='oeegrp')     renderOEEAgrupado();
+  else if(pg==='maquinas')   renderMaquinas();
+  else if(pg==='tendencias') renderTendencias();
+  else if(pg==='cdg')        renderCDG();
+  else if(pg==='oeevsent')   renderOEEvsEnt();
+  else if(pg==='paros')      renderParos();
+  else if(pg==='merma')      renderMerma();
+  else if(pg==='alertas')    renderAlertas();
+}
+
+// ════════════════════════════════════════════════════
+// RESUMEN
+// ════════════════════════════════════════════════════
+function renderResumen(){
+  const data = getCAP('resumen');
+  const k = compKPIs(data);
+  document.getElementById('res-badge').textContent = data.length+' registros';
+  [['oee',k.oee],['dis',k.dis],['cal',k.cal],['prf',k.prf]].forEach(([id,v])=>{
+    document.getElementById('kv-'+id).textContent = pct(v);
+    document.getElementById('kb-'+id).style.width = Math.min((v||0)*100,100)+'%';
+  });
+  document.getElementById('ks-oee').textContent = k.oee?(k.oee>=0.85?'✓ Clase Mundial':k.oee>=0.65?'⚠ Mejorable':'✗ Crítico'):'—';
+  document.getElementById('ks-dis').textContent  = k.dis?(k.dis>=0.90?'✓ Excelente':'⚠ Revisar paros'):'—';
+  document.getElementById('ks-cal').textContent  = k.cal?(k.cal>=0.98?'✓ Sobresaliente':'⚠ Reducir merma'):'—';
+  document.getElementById('ks-prf').textContent  = k.prf?(k.prf>=0.95?'✓ Óptima':'⚠ Analizar'):'—';
+  // Supervisor badge
+  const sf = gF('rs');
+  const sb = document.getElementById('supBox');
+  if(sf&&sf.size===1){ sb.style.display='flex'; document.getElementById('supTag').innerHTML=`<div class="sup-tag">👤 ${SUPMAP[[...sf][0]]||[...sf][0]}</div>`; }
+  else sb.style.display='none';
+  // Insights
+  const ins = []; const machOEEs=MKEYS.map((mk,i)=>({lbl:MLBL[i],v:avg(data.map(r=>r[mk+'_oee']))})).filter(x=>x.v!=null);
+  if(k.oee!=null&&k.oee<0.65) ins.push({c:k.oee<0.50?'var(--red)':'var(--orange)',t:`OEE ${k.oee<0.50?'crítico':'bajo'} (${pct(k.oee)}) — ${k.oee<0.50?'acción inmediata requerida':'identificar componente de mayor impacto'}`});
+  const worst=machOEEs.sort((a,b)=>a.v-b.v)[0];
+  if(worst&&worst.v<0.65) ins.push({c:'var(--red)',t:`Prioridad Alta: ${worst.lbl} con OEE ${pct(worst.v)} — máquina más crítica del periodo`});
+  const machTF=MKEYS.map((mk,i)=>({lbl:MLBL[i],tf:data.reduce((s,r)=>s+(toN(r[mk+'_tf'])||0),0)}));
+  const worstTF=machTF.sort((a,b)=>b.tf-a.tf)[0];
+  if(worstTF&&worstTF.tf>150) ins.push({c:'var(--orange)',t:`${worstTF.lbl} acumula ${Math.round(worstTF.tf)} min de paros — revisar mantenimiento preventivo`});
+  if(!ins.length) ins.push({c:'var(--green)',t:'✅ Todos los indicadores en rangos aceptables para el periodo seleccionado'});
+  const insBox=document.getElementById('res-ins');
+  insBox.style.display='block';
+  document.getElementById('res-ins-body').innerHTML=ins.map(i=>`<div class="ins-i"><span style="color:${i.c}">●</span>${i.t}</div>`).join('');
+  // Charts
+  const get=(mk,f)=>{const v=avg(data.map(r=>r[mk+'_'+f]));return v?+(v*100).toFixed(1):null;};
+  dc('c-res-mach');
+  CI['c-res-mach']=new Chart(document.getElementById('c-res-mach'),{
+    type:'bar',
+    data:{labels:MLBL,datasets:[
+      {label:'OEE',       data:MKEYS.map(m=>get(m,'oee')), backgroundColor:'rgba(99,102,241,.85)',borderRadius:5},
+      {label:'Disponib.', data:MKEYS.map(m=>get(m,'disp')),backgroundColor:'rgba(168,85,247,.75)',borderRadius:5},
+      {label:'Calidad',   data:MKEYS.map(m=>get(m,'cal')), backgroundColor:'rgba(16,185,129,.75)',borderRadius:5},
+      {label:'Perf.',     data:MKEYS.map(m=>get(m,'perf')),backgroundColor:'rgba(245,158,11,.75)',borderRadius:5},
+    ]},
+    options:{...bOpts(130),onClick:(e,el)=>{if(el.length) openModal('oee');}},
+    plugins:[lblIn]
+  });
+  dc('c-res-shift');
+  CI['c-res-shift']=new Chart(document.getElementById('c-res-shift'),{
+    type:'bar',
+    data:{labels:SHIFTS,datasets:[
+      {label:'OEE',       data:SHIFTS.map(s=>{const v=avg(data.filter(r=>r.Turno===s).map(r=>r.n17_oee));return v?+(v*100).toFixed(1):null;}),backgroundColor:SCLR.map(c=>c+'dd'),borderRadius:5},
+      {label:'Disponib.', data:SHIFTS.map(s=>{const v=avg(data.filter(r=>r.Turno===s).map(r=>r.n17_disp));return v?+(v*100).toFixed(1):null;}),backgroundColor:SCLR.map(c=>c+'77'),borderRadius:5},
+      {label:'Calidad',   data:SHIFTS.map(s=>{const v=avg(data.filter(r=>r.Turno===s).map(r=>r.n17_cal));return v?+(v*100).toFixed(1):null;}),backgroundColor:'rgba(16,185,129,.4)',borderRadius:5},
+    ]},
+    options:bOpts(120),plugins:[lblIn]
+  });
+  const tb=document.getElementById('res-tbl'); tb.innerHTML='';
+  MKEYS.forEach((mk,i)=>{
+    const m=machAvg(data,mk);
+    const pv=v=>v?(v*100).toFixed(1)+'%':'—';
+    const bar=v=>v?`<div class="mbar"><div class="mbf ${bClr(v)}" style="width:${Math.min(v*100,100)}%"></div></div>`:'';
+    tb.innerHTML+=`<tr style="cursor:pointer" onclick="openModal('oee')"><td><strong>${MLBL[i]}</strong></td><td>${pv(m.dis)}${bar(m.dis)}</td><td>${pv(m.cal)}${bar(m.cal)}</td><td>${pv(m.prf)}${bar(m.prf)}</td><td><strong>${pv(m.oee)}</strong></td><td>${badge(m.oee)}</td></tr>`;
+  });
+  document.getElementById('res-tbl-badge').textContent=data.length+' registros';
+}
+
+// ════════════════════════════════════════════════════
+// MÁQUINAS
+// ════════════════════════════════════════════════════
+function renderMaquinas(){
+  const data=getCAP('maquinas');
+  const row=document.getElementById('mCards'); row.innerHTML='';
+  MKEYS.forEach((mk,i)=>{
+    const m=machAvg(data,mk);
+    const [c1,c2]=MGRAD[i];
+    const oc=!m.oee?'#9ca3af':m.oee>=0.85?'var(--green)':m.oee>=0.65?'var(--orange)':'var(--red)';
+    const alerts = [];
+    if(m.oee==null||m.oee===0) alerts.push({ico:'⛔',msg:'Sin datos OEE — captura incompleta o máquina sin turno registrado'});
+    else if(m.oee>1.05) alerts.push({ico:'⚠️',msg:'OEE '+(m.oee*100).toFixed(1)+'% excede 100% — revisar tiempo ciclo o producción capturada'});
+    if(m.dis==null||m.dis===0) alerts.push({ico:'🔴',msg:'Disponibilidad nula — posible paro total o error en tiempo programado'});
+    else if(m.dis>1.05) alerts.push({ico:'⚠️',msg:'Disponibilidad '+(m.dis*100).toFixed(1)+'% excede 100% — revisar tiempo paro programado'});
+    if(m.cal==null||m.cal===0) alerts.push({ico:'🔴',msg:'Calidad sin datos — revisar captura de merma o kilos producidos'});
+    if(m.prf==null||m.prf===0) alerts.push({ico:'🔴',msg:'Performance sin datos — verificar tiempo ciclo en la captura'});
+    else if(m.prf>1.15) alerts.push({ico:'⚠️',msg:'Performance '+(m.prf*100).toFixed(1)+'% — revisar estándar de tiempo ciclo capturado'});
+    const alertsHtml = alerts.length ? '<div style="margin-top:8px;display:flex;flex-direction:column;gap:4px">'+alerts.map(function(a){return '<div style="display:flex;align-items:flex-start;gap:5px;background:#fff8f0;border:1px solid #fed7aa;border-radius:7px;padding:5px 7px;font-size:.67rem;line-height:1.4"><span style="flex-shrink:0">'+a.ico+'</span><span style="color:#92400e">'+a.msg+'</span></div>';}).join('')+'</div>' : '';
+    const disCl = m.dis>1.05?'color:var(--orange)':'';
+    const prfCl = m.prf>1.15?'color:var(--orange)':'';
+    row.innerHTML+=`<div class="mcard" onclick="openModal('oee')">
+      <div class="mc-strip" style="background:linear-gradient(90deg,${c1},${c2})"></div>
+      <div class="mc-h"><div class="mc-t">${MLBL[i]}</div>${badge(m.oee)}</div>
+      <div class="mc-b"><div class="mc-oee" style="color:${oc}">${m.oee?(m.oee*100).toFixed(1)+'%':'—'}</div>
+        <div class="mc-lbl">OEE promedio</div>
+        <div class="mc-grid">
+          <div><div class="mc-sl">Disponib.</div><div class="mc-sv" style="${disCl}">${m.dis?(m.dis*100).toFixed(1)+'%':'—'}</div></div>
+          <div><div class="mc-sl">Calidad</div><div class="mc-sv">${m.cal?(m.cal*100).toFixed(1)+'%':'—'}</div></div>
+          <div><div class="mc-sl">Perf.</div><div class="mc-sv" style="${prfCl}">${m.prf?(m.prf*100).toFixed(1)+'%':'—'}</div></div>
+          <div><div class="mc-sl">Paros</div><div class="mc-sv" style="color:${m.tf>200?'var(--red)':m.tf>100?'var(--orange)':'var(--green)'}">${Math.round(m.tf||0)} min</div></div>
+        </div>
+        ${alertsHtml}
+        <div class="mc-bar"><div class="mc-bf ${bClr(m.oee)}" style="width:${m.oee?Math.min(m.oee*100,100):0}%"></div></div>
+      </div></div>`;
+  });
+  const bgs=MCLR.map(c=>c+'cc');
+  const mkC=(id,vals,maxY)=>{
+    dc(id); CI[id]=new Chart(document.getElementById(id),{
+      type:'bar',data:{labels:MLBL,datasets:[{data:vals,backgroundColor:bgs,borderRadius:5}]},
+      options:{...bOpts(maxY),plugins:{legend:{display:false},tooltip:{backgroundColor:'#1a1a2e',cornerRadius:10,padding:10,callbacks:{label:c=>`${c.raw}%`}}}},
+      plugins:[lblAb]
+    });
+  };
+  mkC('c-m-oee',MKEYS.map(mk=>{const v=avg(data.map(r=>r[mk+'_oee']));return v?+(v*100).toFixed(1):null;}),120);
+  mkC('c-m-dis',MKEYS.map(mk=>{const v=avg(data.map(r=>r[mk+'_disp']));return v?+(v*100).toFixed(1):null;}),120);
+  mkC('c-m-cal',MKEYS.map(mk=>{const v=avg(data.map(r=>r[mk+'_cal']));return v?+(v*100).toFixed(1):null;}),120);
+  mkC('c-m-prf',MKEYS.map(mk=>{const v=avg(data.map(r=>r[mk+'_perf']));return v?+(v*100).toFixed(1):null;}),150);
+}
+
+// ════════════════════════════════════════════════════
+// TENDENCIAS
+// ════════════════════════════════════════════════════
+function renderTendencias(){
+  const data=getCAP('tendencias');
+  const dates=[...new Set(data.map(r=>r.Fecha).filter(Boolean))].sort();
+  const bD=key=>dates.map(d=>{const v=avg(data.filter(r=>r.Fecha===d).map(r=>r[key]));return v?+(v*100).toFixed(1):null;});
+  dc('c-tr-oee');
+  CI['c-tr-oee']=new Chart(document.getElementById('c-tr-oee'),{type:'line',data:{labels:dates,datasets:[
+    {label:'OEE Nave 17',   data:bD('n17_oee'), borderColor:'#6366f1',backgroundColor:'rgba(99,102,241,.09)',tension:.35,fill:true,pointRadius:4,pointBackgroundColor:'#6366f1',borderWidth:2.5},
+    {label:'Disponibilidad',data:bD('n17_disp'),borderColor:'#a855f7',backgroundColor:'transparent',tension:.35,borderDash:[5,3],pointRadius:3,borderWidth:2},
+    {label:'Calidad',       data:bD('n17_cal'), borderColor:'#10b981',backgroundColor:'transparent',tension:.35,borderDash:[5,3],pointRadius:3,borderWidth:2},
+    {label:'Performance',   data:bD('n17_perf'),borderColor:'#f59e0b',backgroundColor:'transparent',tension:.35,borderDash:[5,3],pointRadius:3,borderWidth:2},
+  ]},options:lOpts(130)});
+  dc('c-tr-dis');
+  CI['c-tr-dis']=new Chart(document.getElementById('c-tr-dis'),{type:'line',data:{labels:dates,datasets:MKEYS.map((mk,i)=>({
+    label:MLBL[i],data:dates.map(d=>{const v=avg(data.filter(r=>r.Fecha===d).map(r=>r[mk+'_disp']));return v?+(v*100).toFixed(1):null;}),
+    borderColor:MCLR[i],backgroundColor:'transparent',tension:.3,pointRadius:3,borderWidth:2
+  }))},options:lOpts(130)});
+  dc('c-tr-cp');
+  CI['c-tr-cp']=new Chart(document.getElementById('c-tr-cp'),{type:'line',data:{labels:dates,datasets:[
+    {label:'Calidad',    data:bD('n17_cal'), borderColor:'#10b981',backgroundColor:'rgba(16,185,129,.08)',tension:.35,fill:true,pointRadius:3,borderWidth:2},
+    {label:'Performance',data:bD('n17_perf'),borderColor:'#f59e0b',backgroundColor:'rgba(245,158,11,.08)',tension:.35,fill:true,pointRadius:3,borderWidth:2},
+  ]},options:lOpts(130)});
+  dc('c-tr-sh');
+  CI['c-tr-sh']=new Chart(document.getElementById('c-tr-sh'),{type:'line',data:{labels:dates,datasets:SHIFTS.map((sh,i)=>({
+    label:'Turno '+sh,
+    data:dates.map(d=>{const v=avg(data.filter(r=>r.Fecha===d&&r.Turno===sh).map(r=>r.n17_oee));return v?+(v*100).toFixed(1):null;}),
+    borderColor:SCLR[i],backgroundColor:SCLR[i]+'18',tension:.3,fill:false,pointRadius:4,borderWidth:2.5
+  }))},options:lOpts(130)});
+}
+
+// ════════════════════════════════════════════════════
+// INGRESOS CDG
+// ════════════════════════════════════════════════════
+function renderCDG(){
+  const wd=getCDG();
+  document.getElementById('cdg-badge').textContent=wd.length+' días';
+  const avgCinPzas=avg(wd.map(r=>r.pvp_cin_pzas));
+  const avgCinMts =avg(wd.map(r=>r.pvp_cin_mts));
+  const avgPo     =avg(wd.map(r=>r.pvp_po));
+  const totProd   =sumF(wd,'prod_pzas');
+  document.getElementById('kv-cin-pzas').textContent=pct(avgCinPzas);
+  document.getElementById('kv-cin-mts').textContent =pct(avgCinMts);
+  document.getElementById('kv-po-pvp').textContent  =pct(avgPo);
+  document.getElementById('kv-cdg-prod').textContent=num(totProd);
+  const stxt=v=>v==null?'—':v>=0.95?'✓ Cumple objetivo':v>=0.80?'⚠ Por debajo del objetivo':'✗ Crítico';
+  document.getElementById('ks-cin-pzas').textContent=stxt(avgCinPzas);
+  document.getElementById('ks-cin-mts').textContent =stxt(avgCinMts);
+  document.getElementById('ks-po-pvp').textContent  =stxt(avgPo);
+  ['kb-cin-pzas','kb-cin-mts','kb-po-pvp'].forEach((id,i)=>{
+    const v=[avgCinPzas,avgCinMts,avgPo][i];
+    document.getElementById(id).style.width=Math.min((v||0)*100,100)+'%';
+  });
+  const dates=wd.map(r=>r.fecha);
+  const pvpClr=v=>v==null?'rgba(156,163,175,.5)':v>=0.95?'rgba(16,185,129,.85)':v>=0.80?'rgba(245,158,11,.85)':'rgba(239,68,68,.85)';
+  const gl95=(c)=>goalLine(95,c,'Objetivo 95%');
+  dc('c-cdg-cin');
+  CI['c-cdg-cin']=new Chart(document.getElementById('c-cdg-cin'),{
+    type:'bar',
+    data:{labels:dates,datasets:[{label:'P/P Cintas pzas',data:wd.map(r=>r.pvp_cin_pzas?+(r.pvp_cin_pzas*100).toFixed(1):null),backgroundColor:wd.map(r=>pvpClr(r.pvp_cin_pzas)),borderRadius:4,barPercentage:.7}]},
+    options:{...bOpts(150),onClick:(e,el)=>{if(el.length)openModal('cin_pzas');}},
+    plugins:[gl95('rgba(99,102,241,.6)')]
+  });
+  dc('c-cdg-po');
+  CI['c-cdg-po']=new Chart(document.getElementById('c-cdg-po'),{
+    type:'bar',
+    data:{labels:dates,datasets:[{label:'P/P Poliestrech',data:wd.map(r=>r.pvp_po?+(r.pvp_po*100).toFixed(1):null),backgroundColor:wd.map(r=>pvpClr(r.pvp_po)),borderRadius:4,barPercentage:.7}]},
+    options:{...bOpts(150),onClick:(e,el)=>{if(el.length)openModal('po_pvp');}},
+    plugins:[gl95('rgba(236,72,153,.6)')]
+  });
+  dc('c-cdg-comp');
+  CI['c-cdg-comp']=new Chart(document.getElementById('c-cdg-comp'),{
+    type:'bar',
+    data:{labels:dates,datasets:[
+      {label:'100 mts (pzas)',data:wd.map(r=>r.pzas_100||null),backgroundColor:'rgba(8,145,178,.8)',borderRadius:4,stack:'s'},
+      {label:'305 mts (pzas)',data:wd.map(r=>r.pzas_305||null),backgroundColor:'rgba(99,102,241,.8)',borderRadius:4,stack:'s'},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top',labels:{font:{size:10,weight:'600'},boxWidth:11,padding:11,color:'#6b7280'}},tooltip:{backgroundColor:'#1a1a2e',cornerRadius:10,padding:10}},
+      scales:{y:{beginAtZero:true,stacked:true,grid:{color:'rgba(0,0,0,.04)'},ticks:{font:{size:10},color:'#9ca3af'}},x:{stacked:true,grid:{display:false},ticks:{font:{size:10},color:'#9ca3af'}}}}
+  });
+  dc('c-cdg-mts');
+  CI['c-cdg-mts']=new Chart(document.getElementById('c-cdg-mts'),{
+    type:'line',
+    data:{labels:dates,datasets:[
+      {label:'P/P Cintas mts',data:wd.map(r=>r.pvp_cin_mts?+(r.pvp_cin_mts*100).toFixed(1):null),borderColor:'#0891b2',backgroundColor:'rgba(8,145,178,.08)',tension:.35,fill:true,pointRadius:4,pointBackgroundColor:'#0891b2',borderWidth:2.5},
+    ]},
+    options:{...lOpts(150),plugins:{legend:{position:'top',labels:{font:{size:10,weight:'600'},boxWidth:11,color:'#6b7280'}},tooltip:{backgroundColor:'#1a1a2e',cornerRadius:10,padding:10,callbacks:{label:c=>`P/P: ${c.raw}%`}}}},
+    plugins:[gl95('#0891b2')]
+  });
+  // Table
+  const tb=document.getElementById('cdg-tbl'); tb.innerHTML='';
+  [...wd].sort((a,b)=>a.fecha.localeCompare(b.fecha)).forEach(r=>{
+    const pf=v=>v==null?'—':`<span style="font-weight:700;color:${v>=0.95?'var(--green)':v>=0.80?'var(--orange)':'var(--red)'}">${(v*100).toFixed(1)}%</span>`;
+    tb.innerHTML+=`<tr><td>${r.fecha}</td><td>${r.semana?Math.round(r.semana):'—'}</td>
+      <td>${num(r.prog_pzas)}</td><td>${num(r.prod_pzas)}</td>
+      <td>${num(r.pzas_100)}</td><td>${num(r.pzas_305)}</td>
+      <td>${pf(r.pvp_cin_pzas)}</td><td>${pf(r.pvp_cin_mts)}</td>
+      <td>${num(r.plan_po)}</td><td>${num(r.prod_po_mts)}</td>
+      <td>${pf(r.pvp_po)}</td></tr>`;
+  });
+}
+
+// ════════════════════════════════════════════════════
+// OEE vs ENTREGAS — estado completamente independiente
+// OE_FS.dates = Set de fechas CDG seleccionadas (o null = todas)
+// OE_FS.weeks = Set de semanas CDG seleccionadas (o null = todas)
+// Estos filtros NO afectan ninguna otra pestaña.
+// ════════════════════════════════════════════════════
+let OE_VIEW = 'day'; // 'day' | 'week'
+const OE_FS = { dates: null, weeks: null };
+
+// Checkbox handler exclusivo de OEE vs Entregas
+function ckOE(type, val, cb){
+  const key    = type==='date' ? 'dates' : 'weeks';
+  const allId  = type==='date' ? 'fck-oef-ALL' : 'fck-oew-ALL';
+  const prefix = type==='date' ? 'fck-oef-' : 'fck-oew-';
+
+  if(val==='ALL'){
+    if(cb.checked){
+      document.querySelectorAll(`[id^="${prefix}"]:not(#${allId})`).forEach(e=>e.checked=false);
+      OE_FS[key] = null;
+    }
+  } else {
+    document.getElementById(allId).checked = false;
+    const checked = Array.from(document.querySelectorAll(`[id^="${prefix}"]:not(#${allId})`))
+      .filter(e=>e.checked).map(e=>e.value);
+    if(!checked.length){ document.getElementById(allId).checked=true; OE_FS[key]=null; }
+    else OE_FS[key] = new Set(checked);
+  }
+  // Update button label
+  const btnId  = type==='date' ? 'fbtn-oef' : 'fbtn-oew';
+  const lblId  = type==='date' ? 'flbl-oef' : 'flbl-oew';
+  const f = OE_FS[key];
+  const btn = document.getElementById(btnId);
+  const lbl = document.getElementById(lblId);
+  if(!f){ lbl.textContent='Todas'; btn.classList.remove('active'); }
+  else { const v=[...f]; lbl.textContent=v.length<=2?v.join(', '):v.length+' sel.'; btn.classList.add('active'); }
+
+  renderOEEvsEnt();
+}
+
+// Limpiar filtros OEE vs Entregas
+function rstOE(){
+  OE_FS.dates = null; OE_FS.weeks = null;
+  ['fck-oef-ALL','fck-oew-ALL'].forEach(id=>{ const e=document.getElementById(id); if(e)e.checked=true; });
+  document.querySelectorAll('[id^="fck-oef-"]:not(#fck-oef-ALL),[id^="fck-oew-"]:not(#fck-oew-ALL)')
+    .forEach(e=>e.checked=false);
+  ['fbtn-oef','fbtn-oew'].forEach(id=>{ const b=document.getElementById(id); if(b)b.classList.remove('active'); });
+  document.getElementById('flbl-oef').textContent='Todas';
+  document.getElementById('flbl-oew').textContent='Todas';
+  renderOEEvsEnt();
+}
+
+// Returns CDG rows filtered by OE_FS (independent of other tabs)
+function getOECDG(){
+  return CDG.filter(r=>{
+    if(OE_FS.dates && !OE_FS.dates.has(r.fecha)) return false;
+    if(OE_FS.weeks && !OE_FS.weeks.has(String(Math.round(r.semana||0)))) return false;
+    return true;
+  });
+}
+
+// Returns CAP rows whose Fecha is in the filtered CDG date range
+// If no CDG date filter, returns all CAP rows (no cross-contamination).
+function getOECAP(){
+  const filteredCDG = getOECDG();
+  if(!OE_FS.dates && !OE_FS.weeks) return CAP; // no filter active → all capturas
+  // Only include CAP rows whose date appears in filtered CDG
+  const validDates = new Set(filteredCDG.map(r=>r.fecha));
+  return CAP.filter(r=>validDates.has(r.Fecha));
+}
+
+function setOEView(v){
+  OE_VIEW = v;
+  document.getElementById('oe-btn-day').style.cssText  = v==='day'
+    ? 'padding:5px 14px;border-radius:20px;border:1.5px solid var(--blue);background:var(--blue);color:#fff;font-family:var(--f);font-size:.78rem;font-weight:700;cursor:pointer'
+    : 'padding:5px 14px;border-radius:20px;border:1.5px solid var(--bdr);background:var(--sur2);color:var(--txt2);font-family:var(--f);font-size:.78rem;font-weight:700;cursor:pointer';
+  document.getElementById('oe-btn-week').style.cssText = v==='week'
+    ? 'padding:5px 14px;border-radius:20px;border:1.5px solid var(--blue);background:var(--blue);color:#fff;font-family:var(--f);font-size:.78rem;font-weight:700;cursor:pointer'
+    : 'padding:5px 14px;border-radius:20px;border:1.5px solid var(--bdr);background:var(--sur2);color:var(--txt2);font-family:var(--f);font-size:.78rem;font-weight:700;cursor:pointer';
+  renderOEEvsEnt();
+}
+
+function renderOEEvsEnt(){
+  // ── Use independent filtered datasets ───────────────────────────────
+  // getOECDG() applies OE_FS (dates+weeks) — isolated from all other tabs
+  // getOECAP() returns CAP rows matching the CDG filter window
+  const cdgFiltered = getOECDG();
+  const capFiltered = getOECAP();
+
+  // Build per-date lookup from filtered capturas
+  const capByDate = {};
+  capFiltered.forEach(r=>{
+    if(!capByDate[r.Fecha]) capByDate[r.Fecha]={sl:[],po:[]};
+    if(r.sl_oee!=null) capByDate[r.Fecha].sl.push(r.sl_oee);
+    if(r.po_oee!=null) capByDate[r.Fecha].po.push(r.po_oee);
+  });
+
+  // Build CDG lookup from filtered CDG only
+  const cdgByDate = {};
+  cdgFiltered.forEach(r=>{ cdgByDate[r.fecha]=r; });
+
+  // Dates = union of both filtered sources
+  const allDates = [...new Set([...Object.keys(capByDate),...Object.keys(cdgByDate)])].sort();
+
+  // Build daily combined rows from filtered data only
+  const daily = allDates.map(d=>{
+    const c = capByDate[d]||{sl:[],po:[]};
+    const g = cdgByDate[d]||{};
+    const av = arr => arr.length ? arr.reduce((a,b)=>a+b)/arr.length : null;
+    return{
+      fecha:     d,
+      semana:    g.semana ? Math.round(g.semana) : null,
+      sl_oee:    av(c.sl),
+      po_oee:    av(c.po),
+      pvp_cin:   g.pvp_cin_pzas ?? null,
+      pvp_po:    g.pvp_po ?? null,
+      prog_pzas: g.prog_pzas ?? null,
+      prod_pzas: g.prod_pzas ?? null,
+      plan_po:   g.plan_po ?? null,
+      prod_po:   g.prod_po_mts ?? null,
+    };
+  }).filter(r=>r.sl_oee!=null||r.pvp_cin!=null||r.po_oee!=null||r.pvp_po!=null);
+
+  // ── Aggregate by week if needed ──────────────────────────────────
+  function aggByWeek(rows){
+    const byW = {};
+    rows.forEach(r=>{
+      const w = r.semana ?? 'S/S';
+      if(!byW[w]) byW[w]={label:'Sem '+w,sl:[],po:[],pvp_cin:[],pvp_po:[],prog_pzas:0,prod_pzas:0,plan_po:0,prod_po:0};
+      if(r.sl_oee!=null) byW[w].sl.push(r.sl_oee);
+      if(r.po_oee!=null) byW[w].po.push(r.po_oee);
+      if(r.pvp_cin!=null) byW[w].pvp_cin.push(r.pvp_cin);
+      if(r.pvp_po!=null)  byW[w].pvp_po.push(r.pvp_po);
+      byW[w].prog_pzas += r.prog_pzas||0;
+      byW[w].prod_pzas += r.prod_pzas||0;
+      byW[w].plan_po   += r.plan_po||0;
+      byW[w].prod_po   += r.prod_po||0;
+    });
+    const av = arr => arr.length ? arr.reduce((a,b)=>a+b)/arr.length : null;
+    return Object.values(byW).map(w=>({
+      fecha:     w.label,
+      sl_oee:    av(w.sl),
+      po_oee:    av(w.po),
+      pvp_cin:   av(w.pvp_cin),
+      pvp_po:    av(w.pvp_po),
+      prog_pzas: w.prog_pzas||null,
+      prod_pzas: w.prod_pzas||null,
+      plan_po:   w.plan_po||null,
+      prod_po:   w.prod_po||null,
+    }));
+  }
+
+  const combined = OE_VIEW==='week' ? aggByWeek(daily) : daily;
+  const labels   = combined.map(r=>r.fecha);
+
+  // ── KPIs ──────────────────────────────────────────────────────────
+  const avgSlOEE = avg(combined.map(r=>r.sl_oee));
+  const avgPoOEE = avg(combined.map(r=>r.po_oee));
+  const avgCin   = avg(combined.map(r=>r.pvp_cin));
+  const avgPoPvp = avg(combined.map(r=>r.pvp_po));
+  document.getElementById('kv-oe-sl').textContent  = pct(avgSlOEE);
+  document.getElementById('kv-oe-cin').textContent = pct(avgCin);
+  document.getElementById('kv-oe-po').textContent  = pct(avgPoOEE);
+  document.getElementById('kv-oe-pvpo').textContent= pct(avgPoPvp);
+  ['kb-oe-sl','kb-oe-cin','kb-oe-po','kb-oe-pvpo'].forEach((id,i)=>{
+    const v=[avgSlOEE,avgCin,avgPoOEE,avgPoPvp][i];
+    document.getElementById(id).style.width=Math.min((v||0)*100,100)+'%';
+  });
+
+  // ── Plugin: etiqueta % dentro de barra (2 datasets) ──────────────
+  const barLblIn = {id:'bli', afterDatasetsDraw(chart){
+    const{ctx}=chart;
+    chart.data.datasets.forEach((_,di)=>{
+      chart.getDatasetMeta(di).data.forEach((bar,bi)=>{
+        const v=chart.data.datasets[di].data[bi];
+        if(v==null||v===0) return;
+        const h=bar.base-bar.y; if(h<18) return;
+        ctx.save();
+        ctx.font='700 9px Plus Jakarta Sans,sans-serif';
+        ctx.fillStyle='rgba(255,255,255,.95)';
+        ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText((v*100).toFixed(0)+'%', bar.x, bar.y+h/2);
+        ctx.restore();
+      });
+    });
+  }};
+
+  // ── Helper: build click handler that opens detail modal ───────────
+  function oeClickHandler(chartType, rowData){
+    // chartType: 'sl' | 'po'
+    return (evt, els) => {
+      if(!els.length) return;
+      const idx = els[0].index;
+      const row = rowData[idx];
+      if(!row) return;
+      const isSl = chartType==='sl';
+      const oeeVal   = isSl ? row.sl_oee  : row.po_oee;
+      const pvpVal   = isSl ? row.pvp_cin : row.pvp_po;
+      const lbl      = isSl ? 'Slitter / Cintas' : 'Poliestrech';
+      const oeeField = isSl ? 'OEE Slitter' : 'OEE Poliestrech';
+      const pvpField = isSl ? 'Producción vs Plan Cintas (pzas)' : 'Producción vs Plan Poliestrech';
+      const diff     = (oeeVal!=null&&pvpVal!=null) ? pvpVal-oeeVal : null;
+      const diffTxt  = diff==null?'—':(diff>=0?'▲ +':'▼ ')+(diff*100).toFixed(1)+'%';
+      const diffClr  = diff==null?'var(--txt2)':diff>=0?'var(--green)':'var(--red)';
+      const semOEE   = oeeVal==null?'⚪':oeeVal>=0.85?'🟢':oeeVal>=0.65?'🟡':'🔴';
+      const semPVP   = pvpVal==null?'⚪':pvpVal>=0.95?'🟢':pvpVal>=0.80?'🟡':'🔴';
+      // Explanations
+      let causa='', recom='';
+      if(oeeVal!=null&&pvpVal!=null){
+        if(pvpVal<0.80&&oeeVal<0.65){causa='Tanto el OEE como el cumplimiento de entrega son bajos. Posible impacto de paros y/o baja velocidad de producción en la entrega del período.';recom='Prioridad Alta: revisar paros, velocidad de ciclo y rechazos en el período.';}
+        else if(pvpVal<0.95&&oeeVal>=0.85){causa='OEE alto pero entrega por debajo del objetivo. Puede indicar diferencia entre producción registrada y lo efectivamente entregado a CDG, o ajuste de plan.';recom='Revisar registros de entrega vs producción real. Validar datos de programación.';}
+        else if(pvpVal>=0.95&&oeeVal<0.65){causa='Entrega cumplida pero OEE bajo. Posible sobreproducción compensatoria o diferencia de períodos entre OEE y entrega CDG.';recom='Verificar coherencia entre fechas OEE y fechas de entrega CDG registradas.';}
+        else if(pvpVal>=0.95&&oeeVal>=0.85){causa='Indicadores alineados: buen OEE y cumplimiento de entrega dentro del objetivo.';recom='Mantener condiciones operativas actuales.';}
+        else {causa='Variación moderada entre OEE y cumplimiento. Revisar si hubo ajustes de plan o inventario.';recom='Analizar tendencia semanal para identificar patrones de desviación.';}
+      }
+      const mStat=(l,v,c)=>`<div class="m-stat"><div class="m-stat-l">${l}</div><div class="m-stat-v" style="color:${c||'var(--txt)'}">${v}</div></div>`;
+      const mRec=(t,lv)=>`<div class="m-rec r-${lv}"><span>${lv==='hi'?'🔴':lv==='md'?'🟡':'🟢'}</span><div>${t}</div></div>`;
+      document.getElementById('modal-htitle').textContent=`📊 Detalle ${lbl} — ${row.fecha}`;
+      document.getElementById('modal-body').innerHTML=`
+        <div><div class="m-sec-t">Fórmulas utilizadas</div>
+          <div class="m-formula">
+            <strong>${oeeField}</strong> = Disponibilidad × Calidad × Performance<br>
+            <strong>${pvpField}</strong> = Producción Real / Producción Programada<br>
+            Ambos expresados como proporción (0 a 1 → 0% a 100%)</div></div>
+        <div class="m-grid2">
+          ${mStat(semOEE+' '+oeeField, oeeVal!=null?(oeeVal*100).toFixed(1)+'%':'Sin datos', oeeVal!=null?(oeeVal>=0.85?'var(--green)':oeeVal>=0.65?'var(--orange)':'var(--red)'):'var(--txt3)')}
+          ${mStat(semPVP+' '+pvpField, pvpVal!=null?(pvpVal*100).toFixed(1)+'%':'Sin datos', pvpVal!=null?(pvpVal>=0.95?'var(--green)':pvpVal>=0.80?'var(--orange)':'var(--red)'):'var(--txt3)')}
+          ${mStat('Diferencia PvP − OEE', diffTxt, diffClr)}
+          ${mStat('Período', row.fecha,'var(--blue)')}
+        </div>
+        ${row.prog_pzas||row.plan_po?`<div><div class="m-sec-t">Datos de producción del período</div>
+          <div class="m-grid2">
+            ${isSl&&row.prog_pzas?mStat('Programado (pzas)', Math.round(row.prog_pzas).toLocaleString(),'var(--txt)'):''}
+            ${isSl&&row.prod_pzas?mStat('Producido (pzas)',  Math.round(row.prod_pzas).toLocaleString(), pvpVal>=0.95?'var(--green)':'var(--orange)'):''}
+            ${!isSl&&row.plan_po?mStat('Planeado Po (mts)',  Math.round(row.plan_po).toLocaleString(),'var(--txt)'):''}
+            ${!isSl&&row.prod_po?mStat('Producido Po (mts)', Math.round(row.prod_po).toLocaleString(), pvpVal>=0.95?'var(--green)':'var(--orange)'):''}
+          </div></div>`:''}
+        <div><div class="m-sec-t">Análisis del resultado</div>
+          <div class="m-txt">${causa||'Sin datos suficientes para análisis.'}</div></div>
+        <div><div class="m-sec-t">Recomendación</div><div class="m-recs">
+          ${recom?mRec(recom, pvpVal<0.80||oeeVal<0.65?'hi':pvpVal<0.95||oeeVal<0.85?'md':'lo'):mRec('Sin datos suficientes','md')}
+        </div></div>`;
+      document.getElementById('modalBg').classList.add('on');
+    };
+  }
+
+  // ── Chart options — solo porcentajes en Y ─────────────────────────
+  const groupedOpts = () => ({
+    responsive:true, maintainAspectRatio:false,
+    plugins:{
+      legend:{position:'top',labels:{font:{size:10,weight:'600'},boxWidth:12,padding:12,color:'#6b7280'}},
+      tooltip:{
+        backgroundColor:'#1a1a2e', cornerRadius:10, padding:11,
+        callbacks:{
+          title: items => `${items[0].label}`,
+          label: c => c.raw!=null ? ` ${c.dataset.label}: ${(c.raw*100).toFixed(1)}%` : null,
+          footer: items => {
+            const vals = items.map(i=>i.raw).filter(v=>v!=null);
+            if(vals.length===2){
+              const diff=(vals[1]-vals[0])*100;
+              return `Diferencia (P/P − OEE): ${diff>=0?'+':''}${diff.toFixed(1)}%`;
+            }
+          }
+        }
+      }
+    },
+    scales:{
+      y:{beginAtZero:true, max:1.5,
+         grid:{color:'rgba(0,0,0,.04)'},
+         ticks:{callback:v=>(v*100).toFixed(0)+'%', font:{size:10}, color:'#9ca3af'}},
+      x:{grid:{display:false}, ticks:{font:{size:10}, color:'#9ca3af'}}
+    }
+  });
+
+  // ── SLITTER: solo OEE Slitter vs P/P Cintas ───────────────────────
+  dc('c-oe-sl');
+  CI['c-oe-sl'] = new Chart(document.getElementById('c-oe-sl'),{
+    type:'bar',
+    data:{
+      labels,
+      datasets:[
+        {label:'OEE Slitter',    data:combined.map(r=>r.sl_oee),  backgroundColor:'rgba(245,158,11,.88)', borderRadius:5},
+        {label:'P/P Cintas',     data:combined.map(r=>r.pvp_cin), backgroundColor:'rgba(8,145,178,.88)',  borderRadius:5},
+      ]
+    },
+    options:{...groupedOpts(), onClick: oeClickHandler('sl', combined)},
+    plugins:[barLblIn]
+  });
+
+  // ── POLIESTRECH: solo OEE Poliestrech vs P/P Poliestrech ──────────
+  dc('c-oe-po');
+  CI['c-oe-po'] = new Chart(document.getElementById('c-oe-po'),{
+    type:'bar',
+    data:{
+      labels,
+      datasets:[
+        {label:'OEE Poliestrech', data:combined.map(r=>r.po_oee),  backgroundColor:'rgba(236,72,153,.88)', borderRadius:5},
+        {label:'P/P Poliestrech', data:combined.map(r=>r.pvp_po),  backgroundColor:'rgba(99,102,241,.88)', borderRadius:5},
+      ]
+    },
+    options:{...groupedOpts(), onClick: oeClickHandler('po', combined)},
+    plugins:[barLblIn]
+  });
+
+  // ── Tabla ──────────────────────────────────────────────────────────
+  const tb=document.getElementById('oe-tbl'); tb.innerHTML='';
+  combined.forEach(r=>{
+    const pf=v=>v==null?'<span style="color:var(--txt3)">—</span>'
+      :`<span style="font-weight:700;color:${v>=0.85?'var(--green)':v>=0.65?'var(--orange)':'var(--red)'}">${(v*100).toFixed(1)}%</span>`;
+    tb.innerHTML+=`<tr><td>${r.fecha}</td><td>${pf(r.sl_oee)}</td><td>${pf(r.pvp_cin)}</td><td>${pvpBadge(r.pvp_cin)}</td><td>${pf(r.po_oee)}</td><td>${pf(r.pvp_po)}</td><td>${pvpBadge(r.pvp_po)}</td></tr>`;
+  });
+}
+
+// ════════════════════════════════════════════════════
+// DETALLE DE PAROS
+// ════════════════════════════════════════════════════
+// ════════════════════════════════════════════════════
+// DETALLE DE PAROS — estado completamente independiente
+// Los filtros pm/ps/pf son exclusivos de esta pestaña y
+// NO afectan a ninguna otra; getParosData() ignora PG_FMAP.
+// ════════════════════════════════════════════════════
+function getParosData(){
+  // Usa SÓLO los filtros de la pestaña de paros (pm, ps, pf)
+  const mf=gF('pm'), sf=gF('ps'), df=gF('pf');
+  return CAP.filter(r=>{
+    if(sf && !sf.has(r.Turno)) return false;
+    if(df && !df.has(r.Fecha)) return false;
+    return true;
+  });
+}
+
+function renderParos(){
+  const data = getParosData();          // ← independiente, no usa getCAP()
+  const machKeys = ['blow','f1','f2','sl','po'];
+  const mf = gF('pm');
+
+  const machTF = MLBL.map((lbl,i)=>({
+    lbl, key:machKeys[i],
+    tf: data.reduce((s,r)=>s+(toN(r[machKeys[i]+'_tf'])||0), 0)
+  })).filter(m => !mf || mf.has(m.lbl));
+
+  const totTF    = machTF.reduce((s,m)=>s+m.tf, 0);
+  const worstM   = machTF.length ? machTF.reduce((a,b)=>a.tf>b.tf?a:b) : {lbl:'—',tf:0};
+  const shiftTF  = SHIFTS.map(s=>({
+    s,
+    tf: machKeys.reduce((sum,mk)=>sum + data.filter(r=>r.Turno===s).reduce((x,r)=>x+(toN(r[mk+'_tf'])||0),0), 0)
+  }));
+  const worstS   = shiftTF.reduce((a,b)=>a.tf>b.tf?a:b, {s:'—',tf:0});
+  const totShift = shiftTF.reduce((s,x)=>s+x.tf, 0);
+  const avgImp   = avg(data.map(r=>1-(toN(r.n17_disp)||1)).filter(v=>v>0&&v<1));
+
+  // ── KPIs ──────────────────────────────────────────
+  document.getElementById('paros-badge').textContent = data.length+' registros';
+  document.getElementById('kv-p-tot').textContent   = Math.round(totTF)+' min';
+  document.getElementById('kv-p-mach').textContent  = worstM.lbl;
+  document.getElementById('ks-p-mach').textContent  = Math.round(worstM.tf)+' min';
+  document.getElementById('kb-p-mach').style.width  = totTF>0 ? Math.min(worstM.tf/totTF*100,100)+'%' : '0';
+  document.getElementById('kv-p-sh').textContent    = worstS.s;
+  document.getElementById('ks-p-sh').textContent    = Math.round(worstS.tf)+' min';
+  document.getElementById('kb-p-sh').style.width    = totShift>0 ? Math.min(worstS.tf/totShift*100,100)+'%' : '0';
+  document.getElementById('kv-p-imp').textContent   = avgImp ? pct(avgImp) : '—';
+  document.getElementById('kb-p-imp').style.width   = Math.min((avgImp||0)*100,100)+'%';
+
+  // ── Opciones base para gráficas de MINUTOS (sin % ni ×100) ──────
+  const minOpts = (maxY) => ({
+    responsive: true, maintainAspectRatio: false,
+    plugins:{
+      legend:{position:'top',labels:{font:{size:10,weight:'600'},boxWidth:11,padding:11,color:'#6b7280'}},
+      tooltip:{backgroundColor:'#1a1a2e',cornerRadius:10,padding:10,
+               callbacks:{label: c => `${c.dataset.label||''}: ${c.raw!=null?Math.round(c.raw)+' min':'—'}`}}
+    },
+    scales:{
+      y:{beginAtZero:true,
+         ...(maxY ? {max:maxY} : {}),
+         title:{display:true,text:'Minutos',color:'#9ca3af',font:{size:10}},
+         grid:{color:'rgba(0,0,0,.04)'},
+         ticks:{callback:v=>v+' min',font:{size:10},color:'#9ca3af'}},
+      x:{grid:{display:false},ticks:{font:{size:10},color:'#9ca3af'}}
+    }
+  });
+
+  // Plugin: etiqueta encima de barras individuales (en minutos)
+  const lblAbMin = {id:'labm', afterDatasetsDraw(chart){
+    if(chart.data.datasets.length!==1) return;
+    const{ctx}=chart;
+    chart.getDatasetMeta(0).data.forEach((bar,bi)=>{
+      const v=chart.data.datasets[0].data[bi]; if(v==null||v===0) return;
+      ctx.save();
+      ctx.font='700 9.5px Plus Jakarta Sans,sans-serif';
+      ctx.fillStyle='#1a1a2e'; ctx.textAlign='center'; ctx.textBaseline='bottom';
+      ctx.fillText(Math.round(v)+' min', bar.x, bar.y-3);
+      ctx.restore();
+    });
+  }};
+
+  // ── Gráfica 1: Paros por Máquina — barras con etiquetas en minutos ──
+  dc('c-p-mach');
+  CI['c-p-mach'] = new Chart(document.getElementById('c-p-mach'),{
+    type:'bar',
+    data:{labels:machTF.map(m=>m.lbl),
+          datasets:[{label:'Fallas',data:machTF.map(m=>Math.round(m.tf)),
+                     backgroundColor:MCLR.slice(0,machTF.length).map(c=>c+'cc'),borderRadius:5}]},
+    options: minOpts(null),
+    plugins:[lblAbMin]
+  });
+
+  // ── Pareto ─────────────────────────────────────────────────────────
+  const sorted = [...machTF].sort((a,b)=>b.tf-a.tf);
+  const maxTF  = sorted[0]?.tf||1;
+  const pColors= ['#ef4444','#f59e0b','#10b981','#6366f1','#a855f7'];
+  let cumul=0;
+  document.getElementById('pareto-box').innerHTML = sorted.map((m,i)=>{
+    cumul+=m.tf;
+    const pPct = totTF>0 ? m.tf/totTF*100 : 0;
+    const cPct = totTF>0 ? cumul/totTF*100 : 0;
+    return `<div class="par-row">
+      <div class="par-lbl"><span>${m.lbl}</span>
+        <span style="color:var(--txt2)">${Math.round(m.tf)} min · ${pPct.toFixed(1)}% · acum: ${cPct.toFixed(0)}%</span></div>
+      <div class="par-bar" style="width:${m.tf/maxTF*100}%;background:${pColors[i]||'#6b7280'}">
+        ${m.tf>30 ? Math.round(m.tf)+' min' : ''}</div>
+    </div>`;
+  }).join('');
+
+  // ── Gráfica 2: Paros por Turno — barras en minutos ─────────────────
+  dc('c-p-shift');
+  CI['c-p-shift'] = new Chart(document.getElementById('c-p-shift'),{
+    type:'bar',
+    data:{labels:SHIFTS,
+          datasets:[{label:'Fallas',data:shiftTF.map(x=>Math.round(x.tf)),
+                     backgroundColor:SCLR.map(c=>c+'cc'),borderRadius:5}]},
+    options: minOpts(null),
+    plugins:[lblAbMin]
+  });
+
+  // ── Gráfica 3: Tendencia de Paros — barras APILADAS por fecha ──────
+  // Cada máquina es un dataset (stack), muestra totales claros por día
+  const pdates = [...new Set(data.map(r=>r.Fecha).filter(Boolean))].sort();
+
+  // Totales por fecha para etiqueta encima de la barra total
+  const totalByDate = pdates.map(d=>
+    machTF.reduce((s,m)=>s+data.filter(r=>r.Fecha===d).reduce((x,r)=>x+(toN(r[m.key+'_tf'])||0),0),0)
+  );
+
+  // Plugin: etiqueta con total encima de la barra apilada
+  const stackedTotalLabel = {
+    id:'stl',
+    afterDatasetsDraw(chart){
+      const{ctx}=chart;
+      const meta0=chart.getDatasetMeta(chart.data.datasets.length-1);
+      meta0.data.forEach((bar,bi)=>{
+        const total=totalByDate[bi]; if(!total||total===0) return;
+        const topBar=chart.getDatasetMeta(chart.data.datasets.length-1).data[bi];
+        ctx.save();
+        ctx.font='700 9px Plus Jakarta Sans,sans-serif';
+        ctx.fillStyle='#1a1a2e'; ctx.textAlign='center'; ctx.textBaseline='bottom';
+        ctx.fillText(Math.round(total)+' min', topBar.x, topBar.y-3);
+        ctx.restore();
+      });
+    }
+  };
+
+  dc('c-p-trend');
+  CI['c-p-trend'] = new Chart(document.getElementById('c-p-trend'),{
+    type:'bar',
+    data:{
+      labels: pdates,
+      datasets: machTF.map((m,i)=>({
+        label: m.lbl,
+        data:  pdates.map(d=>
+          Math.round(data.filter(r=>r.Fecha===d).reduce((s,r)=>s+(toN(r[m.key+'_tf'])||0),0)) || null
+        ),
+        backgroundColor: MCLR[MLBL.indexOf(m.lbl)] ?? MCLR[i],
+        borderRadius: i===machTF.length-1 ? 5 : 0,
+        borderSkipped: false,
+        stack: 'paros'
+      }))
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{position:'top',labels:{font:{size:9,weight:'600'},boxWidth:10,padding:9,color:'#6b7280'}},
+        tooltip:{
+          backgroundColor:'#1a1a2e',cornerRadius:10,padding:10,
+          callbacks:{
+            title: items => items[0].label,
+            label: c => ` ${c.dataset.label}: ${c.raw!=null?Math.round(c.raw)+' min':'—'}`,
+            footer: items => {
+              const tot=items.reduce((s,i)=>s+(i.raw||0),0);
+              return tot>0 ? `Total: ${Math.round(tot)} min` : '';
+            }
+          }
+        }
+      },
+      scales:{
+        y:{beginAtZero:true,stacked:true,
+           title:{display:true,text:'Minutos',color:'#9ca3af',font:{size:10}},
+           grid:{color:'rgba(0,0,0,.04)'},
+           ticks:{callback:v=>v+' min',font:{size:10},color:'#9ca3af'}},
+        x:{stacked:true,grid:{display:false},ticks:{font:{size:10},color:'#9ca3af'}}
+      }
+    },
+    plugins:[stackedTotalLabel]
+  });
+
+  // ── Tabla detalle ───────────────────────────────────────────────────
+  const tb = document.getElementById('paros-tbl'); tb.innerHTML='';
+  [...data].sort((a,b)=>(a.Fecha||'').localeCompare(b.Fecha||'')).forEach(r=>{
+    const totRow = machKeys.reduce((s,mk)=>s+(toN(r[mk+'_tf'])||0), 0);
+    const tdMin  = v=>{ const n=toN(v)||0;
+      return `<td style="color:${n>100?'var(--red)':n>50?'var(--orange)':'var(--txt)'};font-weight:${n>50?700:400}">${n>0?Math.round(n)+' min':'—'}</td>`;
+    };
+    tb.innerHTML += `<tr style="${totRow>200?'background:rgba(239,68,68,.04)':''}">
+      <td>${r.Fecha}</td>
+      <td><span style="background:var(--blue2);color:var(--blue);padding:1px 7px;border-radius:10px;font-size:.71rem;font-weight:700">${r.Turno}</span></td>
+      <td style="font-size:.76rem;color:var(--txt2)">${r.Supervisor||'—'}</td>
+      ${machKeys.map(mk=>tdMin(r[mk+'_tf'])).join('')}
+      <td style="font-weight:800;color:${totRow>200?'var(--red)':totRow>100?'var(--orange)':'var(--green)'}">${Math.round(totRow)} min</td>
+    </tr>`;
+  });
+}
+
+// ════════════════════════════════════════════════════
+// MERMA
+// ════════════════════════════════════════════════════
+function renderMerma(){
+  const data=getCAP('merma');
+  const tC=sumF(data,'merma_con'),tS=sumF(data,'merma_sin'),tM=sumF(data,'molido'),tN=sumF(data,'merma_neto');
+  document.getElementById('wBadge').textContent=data.length+' registros';
+  document.getElementById('wKPIs').innerHTML=`
+    <div class="wk"><div class="wk-l">Merma con Tinta</div><div class="wk-v">${tC.toFixed(1)} kg</div></div>
+    <div class="wk"><div class="wk-l">Merma sin Tinta</div><div class="wk-v">${tS.toFixed(1)} kg</div></div>
+    <div class="wk"><div class="wk-l">Consumo Molido</div><div class="wk-v">${tM.toFixed(1)} kg</div></div>
+    <div class="wk"><div class="wk-l">Consumo Neto</div><div class="wk-v">${tN.toFixed(1)} kg</div></div>`;
+  const wO={responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'top',labels:{font:{size:10,weight:'600'},boxWidth:11,padding:11,color:'#6b7280'}},
+             tooltip:{backgroundColor:'#1a1a2e',cornerRadius:10,padding:10,callbacks:{label:c=>`${c.dataset.label}: ${c.raw} kg`}}},
+    scales:{y:{beginAtZero:true,grid:{color:'rgba(0,0,0,.04)'},ticks:{font:{size:10},color:'#9ca3af'}},x:{grid:{display:false},ticks:{font:{size:10},color:'#9ca3af'}}}};
+  const wLbl={id:'wl',afterDatasetsDraw(chart){
+    const{ctx}=chart; chart.data.datasets.forEach((_,di)=>{chart.getDatasetMeta(di).data.forEach((bar,bi)=>{
+      const v=chart.data.datasets[di].data[bi]; if(!v||v===0) return; const h=bar.base-bar.y; if(h<15) return;
+      ctx.save(); ctx.font='700 8px Plus Jakarta Sans'; ctx.fillStyle='rgba(255,255,255,.95)';
+      ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(v,bar.x,bar.y+h/2); ctx.restore();
+    });});
+  }};
+  const sby=key=>SHIFTS.map(s=>+data.filter(r=>r.Turno===s).reduce((x,r)=>x+(toN(r[key])||0),0).toFixed(1));
+  dc('c-w-sh');
+  CI['c-w-sh']=new Chart(document.getElementById('c-w-sh'),{type:'bar',
+    data:{labels:SHIFTS,datasets:[
+      {label:'Merma c/Tinta (kg)',data:sby('merma_con'),backgroundColor:'rgba(239,68,68,.85)',borderRadius:5},
+      {label:'Merma s/Tinta (kg)',data:sby('merma_sin'),backgroundColor:'rgba(245,158,11,.85)',borderRadius:5},
+      {label:'Molido (kg)',       data:sby('molido'),   backgroundColor:'rgba(168,85,247,.7)', borderRadius:5},
+    ]},options:wO,plugins:[wLbl]
+  });
+  const wdates=[...new Set(data.map(r=>r.Fecha).filter(Boolean))].sort();
+  const dby=key=>wdates.map(d=>+data.filter(r=>r.Fecha===d).reduce((x,r)=>x+(toN(r[key])||0),0).toFixed(1));
+  dc('c-w-dt');
+  CI['c-w-dt']=new Chart(document.getElementById('c-w-dt'),{type:'line',
+    data:{labels:wdates,datasets:[
+      {label:'Merma c/Tinta',data:dby('merma_con'),borderColor:'#ef4444',backgroundColor:'rgba(239,68,68,.08)',tension:.35,fill:true,pointRadius:5,pointBackgroundColor:'#ef4444',borderWidth:2.5},
+      {label:'Merma s/Tinta',data:dby('merma_sin'),borderColor:'#f59e0b',backgroundColor:'rgba(245,158,11,.08)',tension:.35,fill:true,pointRadius:5,pointBackgroundColor:'#f59e0b',borderWidth:2.5},
+      {label:'Molido',        data:dby('molido'),   borderColor:'#a855f7',backgroundColor:'transparent',borderDash:[5,3],tension:.35,fill:false,pointRadius:4,borderWidth:2},
+    ]},options:wO
+  });
+  const tb=document.getElementById('wTbl'); tb.innerHTML='';
+  [...data].sort((a,b)=>(a.Fecha||'').localeCompare(b.Fecha||'')).map(r=>`<tr>
+    <td>${r.Fecha||'—'}</td>
+    <td><span style="background:linear-gradient(135deg,var(--blue2),#faf5ff);color:var(--blue);padding:2px 8px;border-radius:20px;font-size:.71rem;font-weight:700">${r.Turno||'—'}</span></td>
+    <td style="font-size:.76rem;color:var(--txt2)">${r.Supervisor||'—'}</td>
+    <td style="color:#ef4444;font-weight:700">${toN(r.merma_con)!=null?toN(r.merma_con).toFixed(1):'—'}</td>
+    <td style="color:#f59e0b;font-weight:700">${toN(r.merma_sin)!=null?toN(r.merma_sin).toFixed(1):'—'}</td>
+    <td>${toN(r.molido)!=null?toN(r.molido).toFixed(1):'—'}</td>
+    <td style="color:${(toN(r.merma_neto)||0)>=0?'var(--green)':'var(--red)'};font-weight:700">${toN(r.merma_neto)!=null?toN(r.merma_neto).toFixed(1):'—'}</td>
+  </tr>`).forEach(row=>tb.innerHTML+=row);
+}
+
+// ════════════════════════════════════════════════════
+// ALERTAS
+// ════════════════════════════════════════════════════
+function renderAlertas(){
+  const data=getCAP('alertas');
+  const k=compKPIs(data);
+  const al=[];
+  if(k.oee!=null&&k.oee<0.50) al.push({s:'red',i:'🚨',t:'OEE General Crítico',m:`OEE: <strong>${pct(k.oee)}</strong> — Por debajo del 50%. Acción inmediata.`});
+  else if(k.oee!=null&&k.oee<0.65) al.push({s:'yel',i:'⚠️',t:'OEE General Bajo',m:`OEE: <strong>${pct(k.oee)}</strong>. Revisar los tres componentes.`});
+  MKEYS.forEach((mk,i)=>{
+    const m=machAvg(data,mk);
+    if(m.dis!=null&&m.dis<0.70) al.push({s:'red',i:'⏱️',t:`Baja Disponibilidad — ${MLBL[i]}`,m:`Disp: <strong>${pct(m.dis)}</strong>. Exceso de paros.`});
+    if(m.prf!=null&&m.prf<0.60) al.push({s:'yel',i:'⚡',t:`Performance Deficiente — ${MLBL[i]}`,m:`Perf: <strong>${pct(m.prf)}</strong>. Micro-paros o velocidad reducida.`});
+    if(m.tf>300) al.push({s:'red',i:'🔧',t:`Paros Excesivos — ${MLBL[i]}`,m:`Acumula <strong>${Math.round(m.tf)} min</strong> de paros en el periodo.`});
+  });
+  data.forEach(r=>{
+    const tp=toN(r.blow_tp),tf=toN(r.blow_tf);
+    if(tp&&tf&&tf/tp>0.40) al.push({s:'red',i:'🔧',t:`Fallas Blow — ${r.Fecha} T:${r.Turno}`,m:`Paro: <strong>${tf} min</strong> / ${tp} min (${(tf/tp*100).toFixed(0)}%).`});
+    const db=toN(r.blow_disp);
+    if(db!=null&&db>1.2) al.push({s:'yel',i:'⚠️',t:`Dato Anómalo Blow — ${r.Fecha} T:${r.Turno}`,m:`Disponibilidad Blow: <strong>${(db*100).toFixed(1)}%</strong> (>100%). Validar registro.`});
+  });
+  // CDG alerts
+  const rCDG=CDG.slice(-10);
+  const avgCin=avg(rCDG.map(r=>r.pvp_cin_pzas));
+  const avgPo=avg(rCDG.map(r=>r.pvp_po));
+  if(avgCin!=null&&avgCin<0.80) al.push({s:'red',i:'📦',t:'Cumplimiento Cintas Bajo',m:`P/P Cintas últimos 10 días: <strong>${pct(avgCin)}</strong> — por debajo del objetivo 95%.`});
+  if(avgPo!=null&&avgPo<0.80) al.push({s:'yel',i:'🔄',t:'Cumplimiento Poliestrech Bajo',m:`P/P Poliestrech últimos 10 días: <strong>${pct(avgPo)}</strong>.`});
+  const cnt=al.filter(a=>a.s==='red').length;
+  const ab=document.getElementById('aBadge2'); ab.textContent=cnt||''; ab.style.display=cnt?'inline':'none';
+  const box=document.getElementById('alertBox');
+  if(!al.length){ box.innerHTML='<div class="alert a-grn"><div class="a-ic">✅</div><div><div class="a-t">Sin alertas activas</div>Todos los indicadores en rangos aceptables.</div></div>'; return; }
+  const seen=new Set();
+  const uniq=al.filter(a=>{const k=a.t.slice(0,36);if(seen.has(k))return false;seen.add(k);return true;}).slice(0,30);
+  box.innerHTML=uniq.map(a=>`<div class="alert a-${a.s}"><div class="a-ic">${a.i}</div><div><div class="a-t">${a.t}</div>${a.m}</div></div>`).join('');
+}
+
+// ════════════════════════════════════════════════════
+// EXCEL LOADER — por índice (evita bug de headers duplicados)
+// ════════════════════════════════════════════════════
+function loadExcel(input){
+  const file=input.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      const wb=XLSX.read(e.target.result,{type:'array',cellDates:true});
+      // ── capturas ──────────────────────────────────────────────────
+      const shC=wb.SheetNames.includes('capturas')?'capturas':wb.SheetNames[0];
+      const rowsC=XLSX.utils.sheet_to_json(wb.Sheets[shC],{header:1,defval:null,raw:true});
+      const IDX={4:'Supervisor',5:'Fecha',6:'Turno',8:'blow_tp',10:'blow_tf',11:'blow_tpp',46:'blow_tc',
+        59:'blow_disp',60:'blow_cal',61:'blow_perf',62:'blow_oee',14:'f1_tp',17:'f1_tf',16:'f1_tpp',47:'f1_tc',
+        63:'f1_disp',64:'f1_cal',65:'f1_perf',66:'f1_oee',20:'f2_tp',23:'f2_tf',22:'f2_tpp',48:'f2_tc',
+        67:'f2_disp',68:'f2_cal',69:'f2_perf',70:'f2_oee',26:'sl_tp',29:'sl_tf',28:'sl_tpp',50:'sl_tc',27:'sl_ciclos',
+        71:'sl_disp',72:'sl_cal',73:'sl_perf',74:'sl_oee',35:'po_tp',36:'po_tf',37:'po_tpp',49:'po_tc',38:'po_rollos',
+        75:'po_disp',76:'po_cal',77:'po_perf',78:'po_oee',79:'n17_disp',80:'n17_cal',81:'n17_perf',82:'n17_oee',
+        13:'molido',52:'merma_con',53:'merma_sin',54:'merma_neto',39:'merma_proc',
+        83:'pvp_cintas_pzas',84:'pvp_po_pzas',43:'cintas_100',44:'cintas_305'};
+      const sK=new Set(['Supervisor','Turno']);
+      function exD(v){
+        if(v==null)return null; if(v instanceof Date)return v.toISOString().slice(0,10);
+        if(typeof v==='number'){const d=new Date(Math.round((v-25569)*86400*1000));return d.toISOString().slice(0,10);}
+        const m=String(v).trim().match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
+        return m?`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`:null;
+      }
+      const procC=[];
+      for(let i=1;i<rowsC.length;i++){
+        const row=rowsC[i]; const f=parseFloat(row[82]);
+        if(isNaN(f)||f===0||!row[5]) continue;
+        const r={};
+        for(const[ci,key] of Object.entries(IDX)){
+          const raw=row[parseInt(ci)];
+          if(key==='Fecha') r.Fecha=exD(raw);
+          else if(sK.has(key)) r[key]=raw!=null?String(raw).trim():null;
+          else { const v=parseFloat(raw); r[key]=isNaN(v)?null:v; }
+        }
+        if(r.Fecha&&r.Turno) procC.push(r);
+      }
+      // ── Entregas CDG ──────────────────────────────────────────────
+      let procG=[];
+      if(wb.SheetNames.includes('Entregas CDG')){
+        const rowsG=XLSX.utils.sheet_to_json(wb.Sheets['Entregas CDG'],{header:1,defval:null,raw:true});
+        for(let i=2;i<rowsG.length;i++){
+          const row=rowsG[i]; let fecha=null;
+          const fv=row[0];
+          if(fv instanceof Date) fecha=fv.toISOString().slice(0,10);
+          else if(typeof fv==='number'){const d=new Date(Math.round((fv-25569)*86400*1000));fecha=d.toISOString().slice(0,10);}
+          else if(fv){const m=String(fv).match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);if(m)fecha=`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;}
+          if(!fecha||!fecha.startsWith('20')) continue;
+          const fn=v=>{const x=parseFloat(v);return isNaN(x)?null:x;};
+          procG.push({fecha,semana:fn(row[1]),cap_cintas:fn(row[2]),prog_pzas:fn(row[3]),
+            pzas_100:fn(row[4]),pzas_305:fn(row[5]),prod_pzas:fn(row[6]),prod_mts:fn(row[7]),
+            pvp_cin_pzas:fn(row[8]),pvp_cin_mts:fn(row[9]),obj_cin:fn(row[11]),
+            plan_po:fn(row[16]),rollos_18c:fn(row[17]),prod_po_mts:fn(row[21]),pvp_po:fn(row[22]),obj_po:fn(row[23])});
+        }
+      }
+      if(!procC.length){alert('No se encontraron datos válidos en la hoja "capturas".');return;}
+      CAP.length=0; procC.forEach(r=>CAP.push(r));
+      if(procG.length){CDG.length=0; procG.forEach(r=>CDG.push(r));}
+      // Reset all filters (shared engine)
+      Object.keys(F).forEach(k=>delete F[k]);
+      document.querySelectorAll('[id^="fck-"]').forEach(e=>{e.checked=e.id.endsWith('-ALL');});
+      document.querySelectorAll('.fdrop-btn').forEach(b=>b.classList.remove('active'));
+      // Reset OEE vs Entregas independent filters
+      OE_FS.dates=null; OE_FS.weeks=null;
+      populateFilters();
+      document.getElementById('recBadge').textContent=CAP.length+' registros';
+      var _fn=document.getElementById('fnTxt'); if(_fn) _fn.textContent='✓ '+file.name.slice(0,20);
+      const ap=document.querySelector('.bnav-btn.on');
+      render(ap?ap.dataset.pg:'resumen');
+      const _ov=document.getElementById('welcomeOverlay'); if(_ov&&_ov.style.display!=='none'){closeWelcome(true);}
+      alert(`✅ ${procC.length} registros OEE + ${procG.length} registros CDG cargados desde "${file.name}"`);
+    }catch(err){alert('Error al leer el archivo:\n'+err.message);console.error(err);}
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+
+function renderOEEAgrupado(){
+  var T = OEE_TOTALS;
+  var dates = OEE_SHEET.map(function(d){return d.fecha.slice(5);});
+
+  function p(v){ return (v==null||v===0)?'—':(Math.min(v,1.5)*100).toFixed(1)+'%'; }
+  function badge(v){
+    if(v==null||v===0) return '<span style="color:#9ca3af;font-size:.75rem">—</span>';
+    var bg,tc;
+    if(v>=0.85){bg='#d1fae5';tc='#065f46';}
+    else if(v>=0.65){bg='#fef3c7';tc='#92400e';}
+    else{bg='#fee2e2';tc='#991b1b';}
+    return '<span style="background:'+bg+';color:'+tc+';padding:2px 6px;border-radius:10px;font-size:.72rem;font-weight:700;white-space:nowrap">'+p(v)+'</span>';
+  }
+
+  var machines = [
+    {label:'Blow',        color:'#6366f1', indics:[
+      {label:'Disponibilidad Blow',  key:null,             tot:null},
+      {label:'Calidad Blow',         key:null,             tot:null},
+      {label:'Performance Blow',     key:null,             tot:null},
+      {label:'OEE Blow',             key:'OEE_Blow',       tot:T.OEE_Blow, bold:true}
+    ]},
+    {label:'Flexo 1',     color:'#a855f7', indics:[
+      {label:'Disponibilidad Flexo 1',  key:null,          tot:null},
+      {label:'Calidad Flexo 1',         key:null,          tot:null},
+      {label:'Performance Flexo 1',     key:null,          tot:null},
+      {label:'OEE Flexo 1',             key:'OEE_Flexo1',  tot:T.OEE_Flexo1, bold:true}
+    ]},
+    {label:'Flexo 2',     color:'#10b981', indics:[
+      {label:'Disponibilidad Flexo 2',  key:null,          tot:null},
+      {label:'Calidad Flexo 2',         key:null,          tot:null},
+      {label:'Performance Flexo 2',     key:null,          tot:null},
+      {label:'OEE Flexo 2',             key:'OEE_Flexo2',  tot:T.OEE_Flexo2, bold:true}
+    ]},
+    {label:'Slitter',     color:'#f59e0b', indics:[
+      {label:'Disponibilidad Slitter',  key:null,          tot:null},
+      {label:'Calidad Slitter',         key:null,          tot:null},
+      {label:'Performance Slitter',     key:null,          tot:null},
+      {label:'OEE Slitter',             key:'OEE_Slitter', tot:T.OEE_Slitter, bold:true}
+    ]},
+    {label:'Poliestrech', color:'#ef4444', indics:[
+      {label:'Disponibilidad Poliestrech', key:'Disp_Poly',       tot:T.Disp_Poly},
+      {label:'Calidad Poliestrech',        key:'Cal_Poly',        tot:T.Cal_Poly},
+      {label:'Performance Poliestrech',    key:'Perf_Poly',       tot:T.Perf_Poly},
+      {label:'OEE Poliestrech',            key:'OEE_Poliestrech', tot:T.OEE_Poliestrech, bold:true}
+    ]},
+    {label:'OEE Nave 17', color:'#0891b2', indics:[
+      {label:'Disponibilidad Nave 17', key:'Disp_Nave17',  tot:T.Disp_Nave17},
+      {label:'Calidad Nave 17',        key:'Cal_Nave17',   tot:T.Cal_Nave17},
+      {label:'Performance Nave 17',    key:'Perf_Nave17',  tot:T.Perf_Nave17},
+      {label:'OEE Nave 17',            key:'OEE_Nave17',   tot:T.OEE_Nave17, bold:true}
+    ]}
+  ];
+
+  var html = '';
+  var thStyle = ';padding:7px 5px;font-size:.61rem;font-weight:700;color:#6b7280;border-bottom:2px solid #e8eaf6;text-align:center;white-space:nowrap';
+  var tdStyle = ';padding:5px 4px;text-align:center;border-top:1px solid #f1f5f9';
+  var tdLabelStyle = ';padding:7px 10px;font-size:.77rem;border-top:1px solid #f1f5f9;white-space:nowrap;color:#1a1a2e';
+
+  for(var mi=0;mi<machines.length;mi++){
+    var m = machines[mi];
+    html += '<div style="margin-bottom:18px">';
+    html += '<div style="display:flex;align-items:center;gap:9px;margin-bottom:7px">';
+    html += '<div style="width:3px;height:20px;background:'+m.color+';border-radius:2px"></div>';
+    html += '<span style="font-size:.88rem;font-weight:800;color:#1a1a2e">'+m.label+'</span></div>';
+    html += '<div style="overflow-x:auto;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.06),0 4px 20px rgba(0,0,0,.05)">';
+    html += '<table style="width:100%;border-collapse:collapse;background:#fff;min-width:420px">';
+    html += '<thead><tr style="background:#f8f9fe">';
+    html += '<th style="text-align:left;padding:7px 10px;font-size:.61rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#6b7280;border-bottom:2px solid '+m.color+'40;min-width:155px">Indicador</th>';
+    for(var di=0;di<dates.length;di++){
+      html += '<th style="border-bottom:2px solid '+m.color+'40'+thStyle+'">'+dates[di]+'</th>';
+    }
+    html += '<th style="border-bottom:2px solid '+m.color+'40;background:'+m.color+'15;padding:7px 8px;font-size:.63rem;font-weight:800;color:'+m.color+';text-align:center;white-space:nowrap">TOTAL</th>';
+    html += '</tr></thead><tbody>';
+
+    for(var ii=0;ii<m.indics.length;ii++){
+      var ind = m.indics[ii];
+      var rowBg = ind.bold ? 'background:'+m.color+'08;' : '';
+      var fw = ind.bold ? 'font-weight:800;' : 'font-weight:500;';
+      html += '<tr>';
+      html += '<td style="'+rowBg+fw+tdLabelStyle+'">'+ind.label+'</td>';
+      for(var di=0;di<OEE_SHEET.length;di++){
+        var val = ind.key ? OEE_SHEET[di][ind.key] : null;
+        if(val===0) val=null;
+        html += '<td style="'+rowBg+tdStyle+'">'+badge(val)+'</td>';
+      }
+      html += '<td style="'+rowBg+'background:'+m.color+'12;padding:5px 8px;text-align:center;border-top:1px solid #f1f5f9">'+badge(ind.tot)+'</td>';
+      html += '</tr>';
+    }
+    html += '</tbody></table></div></div>';
+  }
+
+  // Producción vs Plan Cintas
+  html += '<div style="margin-bottom:18px">';
+  html += '<div style="display:flex;align-items:center;gap:9px;margin-bottom:7px">';
+  html += '<div style="width:3px;height:20px;background:#0891b2;border-radius:2px"></div>';
+  html += '<span style="font-size:.88rem;font-weight:800;color:#1a1a2e">Producción vs Plan Cintas (pzas)</span></div>';
+  html += '<div style="overflow-x:auto;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.06)">';
+  html += '<table style="width:100%;border-collapse:collapse;background:#fff;min-width:420px">';
+  html += '<thead><tr style="background:#f8f9fe">';
+  html += '<th style="text-align:left;padding:7px 10px;font-size:.61rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#6b7280;border-bottom:2px solid #0891b240;min-width:130px">Indicador</th>';
+  for(var i=0;i<CDG_CINTAS_GRP.length;i++){
+    html += '<th style="border-bottom:2px solid #0891b240'+thStyle+'">'+CDG_CINTAS_GRP[i].f+'</th>';
+  }
+  html += '</tr></thead><tbody>';
+  html += '<tr>';
+  html += '<td style="font-weight:500'+tdLabelStyle+'">Plan (pzas)</td>';
+  for(var i=0;i<CDG_CINTAS_GRP.length;i++){
+    html += '<td style="'+tdStyle+'"><span style="font-size:.75rem;color:#6b7280">'+CDG_CINTAS_GRP[i].pl.toLocaleString('es-MX')+'</span></td>';
+  }
+  html += '</tr><tr>';
+  html += '<td style="font-weight:700'+tdLabelStyle+'">Producción (pzas)</td>';
+  for(var i=0;i<CDG_CINTAS_GRP.length;i++){
+    var d = CDG_CINTAS_GRP[i];
+    var bg2,tc2;
+    if(d.p>=d.pl){bg2='#d1fae5';tc2='#065f46';}
+    else if(d.pl>0&&d.p/d.pl>=0.85){bg2='#fef3c7';tc2='#92400e';}
+    else{bg2='#fee2e2';tc2='#991b1b';}
+    html += '<td style="'+tdStyle+'"><span style="background:'+bg2+';color:'+tc2+';padding:2px 5px;border-radius:8px;font-size:.72rem;font-weight:700">'+d.p.toLocaleString('es-MX')+'</span></td>';
+  }
+  html += '</tr></tbody></table></div></div>';
+
+  // Producción vs Plan Poliestrech
+  html += '<div style="margin-bottom:18px">';
+  html += '<div style="display:flex;align-items:center;gap:9px;margin-bottom:7px">';
+  html += '<div style="width:3px;height:20px;background:#ef4444;border-radius:2px"></div>';
+  html += '<span style="font-size:.88rem;font-weight:800;color:#1a1a2e">Producción vs Plan Poliestrech (mts)</span></div>';
+  html += '<div style="overflow-x:auto;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.06)">';
+  html += '<table style="width:100%;border-collapse:collapse;background:#fff;min-width:420px">';
+  html += '<thead><tr style="background:#f8f9fe">';
+  html += '<th style="text-align:left;padding:7px 10px;font-size:.61rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#6b7280;border-bottom:2px solid #ef444440;min-width:130px">Indicador</th>';
+  for(var i=0;i<CDG_POLY_GRP.length;i++){
+    html += '<th style="border-bottom:2px solid #ef444440'+thStyle+'">'+CDG_POLY_GRP[i].f+'</th>';
+  }
+  html += '</tr></thead><tbody>';
+  html += '<tr>';
+  html += '<td style="font-weight:500'+tdLabelStyle+'">Plan (mts)</td>';
+  for(var i=0;i<CDG_POLY_GRP.length;i++){
+    html += '<td style="'+tdStyle+'"><span style="font-size:.75rem;color:#6b7280">'+CDG_POLY_GRP[i].pl.toLocaleString('es-MX')+'</span></td>';
+  }
+  html += '</tr><tr>';
+  html += '<td style="font-weight:700'+tdLabelStyle+'">Producción (mts)</td>';
+  for(var i=0;i<CDG_POLY_GRP.length;i++){
+    var d = CDG_POLY_GRP[i];
+    var bg2,tc2;
+    if(d.p>=d.pl){bg2='#d1fae5';tc2='#065f46';}
+    else if(d.pl>0&&d.p/d.pl>=0.85){bg2='#fef3c7';tc2='#92400e';}
+    else{bg2='#fee2e2';tc2='#991b1b';}
+    html += '<td style="'+tdStyle+'"><span style="background:'+bg2+';color:'+tc2+';padding:2px 5px;border-radius:8px;font-size:.72rem;font-weight:700">'+d.p.toLocaleString('es-MX')+'</span></td>';
+  }
+  html += '</tr></tbody></table></div></div>';
+
+  document.getElementById('oee-grp-content').innerHTML = html;
+  document.getElementById('recBadge').textContent = OEE_SHEET.length + ' fechas';
+}
+
+// ════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════
+function closeWelcome(loaded){
+  const ov = document.getElementById('welcomeOverlay');
+  ov.classList.add('hiding');
+  setTimeout(()=>{ ov.style.display='none'; }, 450);
+  if(!loaded){
+    // show empty state on all pages
+    document.getElementById('recBadge').textContent='Sin datos';
+  }
+}
+
+function loadExcelWelcome(input){
+  loadExcel(input);
+  closeWelcome(true);
+}
+
+function init(){
+  populateFilters();
+  // Don't render anything - wait for user to load Excel
+  // The welcome overlay is already visible from HTML
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+
+<!-- ════ BOTTOM NAV ════ -->
+<nav class="bnav" id="bottomNav">
+  <button class="bnav-btn on" data-pg="resumen" onclick="go('resumen',this)">
+    <span class="bnav-ic">📊</span>Resumen
+  </button>
+
+  <button class="bnav-btn" data-pg="maquinas" onclick="go('maquinas',this)">
+    <span class="bnav-ic">🏭</span>Máquinas
+  </button>
+  <button class="bnav-btn" data-pg="tendencias" onclick="go('tendencias',this)">
+    <span class="bnav-ic">📈</span>Tendencias
+  </button>
+  <button class="bnav-btn" data-pg="cdg" onclick="go('cdg',this)">
+    <span class="bnav-ic">📦</span>CDG
+  </button>
+  <button class="bnav-btn" data-pg="oeevsent" onclick="go('oeevsent',this)">
+    <span class="bnav-ic">🔗</span>OEE/Ent
+  </button>
+  <button class="bnav-btn" data-pg="paros" onclick="go('paros',this)">
+    <span class="bnav-ic">⏱️</span>Paros
+  </button>
+  <button class="bnav-btn" data-pg="merma" onclick="go('merma',this)">
+    <span class="bnav-ic">♻️</span>Merma
+  </button>
+  <button class="bnav-btn" data-pg="alertas" onclick="go('alertas',this)">
+    <span class="bnav-ic">🔔</span>Alertas
+    <span id="aBadge2" class="bnav-badge" style="display:none"></span>
+  </button>
+</nav>
+</body>
+</html>
